@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset='utf-8'>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/assets/css/style.css?v=">
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+<!-- Setup theme-color -->
+<!-- start theme color meta headers -->
+<meta name="theme-color" content="#151515">
+<meta name="msapplication-navbutton-color" content="#151515">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- end theme color meta headers -->
+
+<!-- end custom head snippets -->
+
+<title>Why Phishing Still Works | M1racle</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Why Phishing Still Works" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Why phishing remains one of the most effective initial access vectors in modern offensive security engagements." />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Why Phishing Still Works" />
+    <style>
+      #main_content p {
+        text-align: justify;
+        text-justify: inter-word;
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <header>
+      <div class="container">
+        <a id="a-title" href="/">
+          <h1>M1racle</h1>
+        </a>
+        <h2>The Hacker files</h2>
+      </div>
+    </header>
+
+    <div class="container">
+      <section id="main_content">
+
+        <h1 id="why-phishing-still-works">The Devil in the details: A technical deep dive into phishing infrastructure and evasion - Part I</h1>
+
+        <p>If there is one lesson that years of studying offensive security have reinforced, it is that technological evolution has never eliminated the human element as an attack surface. Organizations continue to invest heavily in endpoint protection, identity management, behavioral analytics, zero trust architectures, and increasingly sophisticated detection pipelines. Yet, despite these advancements, a single well-crafted phishing campaign remains capable of bypassing millions of dollars' worth of defensive controls simply because it targets the one component that cannot be fully standardized: human decision-making.</p>
+
+        <p>Initial access has always been one of the most valuable stages of an intrusion. Whether the objective is ransomware deployment, espionage, financial fraud, or long-term persistence, an attacker must first establish a foothold inside the target environment. Numerous techniques compete for this objective, like software vulnerabilities, exposed services and stolen credentials. Despite that, phishing continues to occupy a unique position because it bypasses technology by manipulating trust instead.</p>
+
+        <p>Industry reports consistently place phishing among the most prevalent initial access vectors observed in real-world incidents. While yearly percentages fluctuate, the broader trend has remained remarkably stable: attackers continue to obtain reliable results by convincing legitimate users to perform actions on their behalf. From the attacker's perspective, exploiting human behavior often offers a higher return on investment than attempting to defeat modern defensive technologies head-on.</p>
+
+        <p>The explanation is surprisingly mundane: corporate employees rarely spend their day thinking about cybersecurity. Nor should they. A financial analyst focuses on closing monthly reports. A project manager coordinates deadlines across multiple teams. Sales representatives exchange hundreds of emails every week with suppliers, customers, and partners. Their performance is measured by productivity, responsiveness, and business outcomes, not by their ability to identify subtle indicators of malicious activity.</p>
+
+        <p>Security awareness programs undoubtedly improve an organization's defensive posture. They reduce impulsive behavior, increase familiarity with common attack patterns, and encourage healthy skepticism toward unsolicited requests. However, awareness training operates under the assumption that users have sufficient time and cognitive bandwidth to carefully evaluate every interaction. Reality is rarely so accommodating.</p>
+
+        <p>Human attention is a finite resource. As workloads increase, people naturally shift toward heuristic decision-making. Rather than performing detailed analysis of every email, hyperlink, attachment, or authentication request, they rely on mental shortcuts: familiar logos, recognizable domains, expected workflows, trusted colleagues, or recurring business processes. These shortcuts are not evidence of negligence. They are necessary adaptations that allow organizations to function efficiently at scale.</p>
+
+        <p>Modern social engineering exploits precisely these cognitive efficiencies. Contrary to popular belief, successful phishing campaigns rarely rely on obvious grammatical mistakes or suspicious-looking websites. Mature operations instead focus on minimizing the amount of analytical effort required from the victim. Every technical decision, from infrastructure selection to domain registration and visual design, exists to reinforce a single psychological objective: reducing uncertainty until interacting with the malicious content feels like the most natural action available.</p>
+
+        <p>Consider a seemingly simple example. Most security awareness programs advise users to hover over hyperlinks before clicking them. The recommendation is technically sound, yet increasingly insufficient. An attacker who leverages an open redirect hosted on a legitimate corporate domain fundamentally changes the equation. The user performs the expected validation, observes the organization's own domain, and concludes that the destination is trustworthy. The browser eventually redirects the request toward attacker-controlled infrastructure, but by that point the trust decision has already been made. The security recommendation itself becomes part of the deception.</p>
+
+        <p>This illustrates an important principle that is frequently overlooked: successful social engineering campaigns are rarely about deceiving individuals alone. They are about exploiting the assumptions embedded within organizational processes, security training, and everyday business interactions. The victim is not necessarily manipulated because they lack knowledge; often, they are manipulated because they behave exactly as the organization has taught them to behave.</p>
+
+        <p>Organizational culture amplifies this effect.</p>
+
+        <p>When security is consistently perceived as an obstacle to productivity, employees gradually develop incentives to circumvent protective mechanisms. Authentication prompts become routine interruptions. Document security warnings become background noise. Multi-factor authentication requests become tasks to approve as quickly as possible. Under sustained operational pressure, convenience gradually overtakes caution, creating an environment where phishing no longer competes against technical defenses alone—it competes against fatigue, routine, and business urgency.</p>
+
+        <p>Ironically, modern phishing has become increasingly difficult not only for defenders but also for authorized offensive security teams conducting legitimate assessments.</p>
+
+        <p>Today's internet is monitored continuously by browser vendors, email providers, threat intelligence platforms, automated crawlers, passive DNS collectors, certificate transparency monitors, and countless security researchers. Newly registered domains, recently issued TLS certificates, infrastructure reputation, and suspicious behavioral patterns are analyzed almost immediately after becoming publicly visible. Infrastructure that once remained operational for weeks may now attract unwanted attention within hours, or even minutes.</p>
+
+        <p>This operational reality fundamentally changes how professional social engineering engagements must be planned. A phishing campaign is no longer defined solely by persuasive emails or convincing landing pages. Instead, it becomes an exercise in operational engineering, requiring careful coordination between infrastructure design, reputation management, intelligence gathering, operational security, defensive awareness, and continuous adaptation against automated detection systems.</p>
+
+        <p>Understanding this distinction is essential, because before discussing phishing emails, cloned portals, payload delivery, or credential collection, we must first understand the invisible architecture that makes a modern social engineering operation possible.</p>
+
+        <h2 id="the-operational-lifecycle">The Operational Lifecycle</h2>
+
+        <p>One of the biggest misconceptions surrounding social engineering engagements is the belief that a phishing campaign begins when the first email is sent. In reality, by the time the target receives a message in their inbox, most of the operation has already taken place.</p>
+
+        <p>A successful engagement is the product of months (or sometimes years) of preparation. Infrastructure has been deployed and validated. Domains have been acquired and evaluated. Reputation has been assessed. Technical controls have been tested against modern detection mechanisms. Intelligence has been collected. Pretexts have been refined. Every visible interaction with the victim represents only the final stage of a much longer operational process.</p>
+
+        <p>Ironically, one of the most significant challenges I have encountered throughout my experience conducting social engineering engagements has not been technical at all — it has been organizational. In my experience, some consulting engagements treat phishing as a short-lived deliverable rather than as an intelligence-driven operation. Under pressure from commercial deadlines, project timelines, and client expectations, management teams often assume that a campaign can be designed, built, validated, and launched within just a few days, or even within a few hours. From a project management perspective, this assumption may appear efficient. From an operational perspective, however, it reflects a serious failure in process design and operational governance.</p>
+
+        <p>This mindset fundamentally misunderstands the nature of social engineering. Unlike infrastructure assessments or vulnerability scans, a phishing engagement is not simply an execution task; it is the culmination of a lengthy preparation cycle involving reconnaissance, infrastructure acquisition, reputation assessment, operational security, pretext development, validation, and continuous testing. Compressing these activities into unrealistic delivery windows does not merely reduce the quality of the engagement, it prevents the operation from accurately simulating the behavior of a capable adversary.</p>
+
+        <p>The consequence is that the assessment often ends up measuring the consulting team's ability to improvise under artificial constraints rather than the client's actual resilience against a well-prepared threat actor. In other words, the organization receives an evaluation of a rushed operation instead of an evaluation of its security posture against a realistic attack scenario.</p>
+
+        <p>And unlike vulnerability assessments or configuration reviews, social engineering does not evaluate software alone. It attempts to replicate the behavior of a motivated adversary operating under realistic conditions. That objective cannot be achieved through improvisation. Every decision made during preparation influences the quality of the assessment.</p>
+
+        <p>In other words, infrastructure selected without proper validation may inherit poor reputation scores or become immediately visible to automated threat intelligence systems. Domains registered with fewer than 30 days — the minimum recommended maturity period to evade detection mechanisms that flag recently created domains — often exhibit characteristics commonly associated with malicious activity. Hastily developed phishing pages frequently contain technical fingerprints that are trivial for modern detection engines to identify. Even seemingly minor operational mistakes can dramatically reduce the lifespan of the infrastructure before the campaign ever reaches its intended audience.</p>
+
+        <p>This is precisely why operational planning should never be considered administrative overhead. Preparation is not separate from the engagement, it is the engagement.</p>
+
+        <p>Professional adversaries rarely improvise their infrastructure overnight. They perform reconnaissance, evaluate defensive controls, establish resilient infrastructure, validate assumptions, and continuously adapt their operation as new information becomes available. An authorized social engineering assessment that seeks to emulate realistic threats should follow the same philosophy whenever possible.</p>
+
+        <p>Operational maturity is measured not by how quickly an email can be delivered, but by how much uncertainty has been removed before delivery ever occurs. Viewed from this perspective, a phishing campaign can be divided into several interconnected operational phases.</p>
+
+        <p>The first one is intelligence collection. Before infrastructure is provisioned or domains are registered, the operator must understand the target environment. Public-facing assets, business relationships, communication patterns, organizational hierarchy, authentication platforms, cloud providers, suppliers, seasonal events, and internal terminology all contribute to the credibility of future interactions. Effective pretexts emerge from intelligence rather than creativity alone.</p>
+
+        <p>The second phase involves infrastructure acquisition and validation. This extends far beyond provisioning a virtual machine. Cloud providers, network reputation, geographic location, Autonomous System Numbers (ASNs), historical abuse records, TLS certificate strategy, DNS configuration, and hosting resilience all influence both operational longevity and detection probability. Infrastructure should therefore be viewed as an operational asset whose quality directly affects campaign success.</p>
+
+        <p>Next comes trust engineering. This phase is often misunderstood because it extends beyond designing convincing phishing pages. Trust is engineered through countless subtle technical and psychological signals that collectively reduce suspicion. Domain naming conventions, visual consistency, certificate deployment, response timing, HTTP behavior, email authentication records, language selection, branding, and workflow familiarity all contribute to the perception of legitimacy. The objective is not to deceive through a single convincing artifact, but to construct an environment in which every individual element reinforces the same narrative.</p>
+
+        <p>Only after these foundations have been established does the engagement move into operational deployment. At this point, the visible components of the campaign finally appear: email delivery, landing pages, credential collection, payload distribution, or authentication relays. Ironically, this is often considered the beginning of the engagement, when in reality it represents only the execution of decisions made long before the victim ever receives the first communication.</p>
+
+        <p>Execution itself is only one stage of the lifecycle. Modern phishing operations require continuous monitoring. Infrastructure reputation evolves over time. Domains become indexed by search engines. Certificate transparency logs are consumed by threat intelligence platforms. Security researchers identify new indicators. Browser vendors update blocklists. Cloud providers receive abuse reports. Every one of these events can alter the operational environment within hours. Consequently, professional operations require continuous reassessment rather than passive observation.</p>
+
+        <p>Finally comes the phase that receives the least attention despite being operationally critical: decommissioning. Infrastructure should not simply disappear after the engagement concludes. Servers, domains, certificates, DNS records, authentication logs, collected telemetry, temporary storage, cloud resources, and access credentials all represent operational artifacts that must be securely retired. Proper decommissioning reduces unnecessary exposure, prevents accidental data retention, and preserves the integrity of both the assessment and the client.</p>
+
+        <p>Understanding this lifecycle fundamentally changes how social engineering should be viewed. A phishing campaign is not merely a collection of emails and cloned websites. It is a coordinated operational system where intelligence, infrastructure, psychology, technical engineering, operational security, and continuous adaptation converge toward a single objective: accurately simulating the behavior of a capable adversary while producing meaningful security insights for the organization being assessed.</p>
+
+        <h2 id="infrastructure-as-an-operational-asset">Infrastructure as an Operational Asset</h2>
+
+        <p>Before discussing domains, landing pages, or email delivery, we must first establish the foundation upon which every social engineering engagement depends: infrastructure.</p>
+
+        <p>This term is often reduced to "a server running a phishing website." Such a definition is technically correct, but operationally incomplete. Infrastructure is far more than compute resources. It represents the operational environment in which every subsequent decision will take place. It determines how quickly an operation becomes visible to defenders, how resilient it remains under scrutiny, and how effectively it can support the objectives of the engagement. Poor infrastructure decisions cannot be compensated for by convincing emails or visually perfect phishing portals. They introduce risk long before the first target is ever contacted.</p>
+
+        <p>From an operational perspective, infrastructure should therefore be evaluated through three primary lenses: credibility, visibility, and resilience.</p>
+
+        <p>Credibility refers to how legitimate the infrastructure appears when observed by both humans and automated systems. Visibility describes how easily defensive technologies can discover, classify, and correlate operational assets. Resilience measures the infrastructure's ability to continue supporting the engagement despite continuous scrutiny from security vendors, browser developers, cloud providers, and threat intelligence platforms.</p>
+
+        <p>Every hosting decision affects this balance. Years ago, offensive operators commonly relied on compromised servers, anonymous VPS providers, or self-managed infrastructure purchased through obscure hosting companies. While these options still exist, the widespread adoption of cloud computing has fundamentally changed the operational landscape.</p>
+
+        <p>Today, legitimate cloud providers have become an attractive environment not only for enterprises but also for offensive operations. The reasons are largely practical. Major cloud providers offer mature networking, reliable uptime, rapid provisioning, global geographic distribution, and IP ranges that routinely host legitimate business applications. These characteristics provide operational flexibility that would have been considerably more difficult to achieve with traditional hosting providers.</p>
+
+        <p>However, these advantages should never be mistaken for anonymity. Large cloud providers operate sophisticated abuse response programs, continuously monitor customer activity, collect extensive telemetry, and respond rapidly to verified reports of malicious behavior. Their infrastructure benefits from a strong reputation, but that reputation exists precisely because abuse is actively investigated and mitigated.</p>
+
+        <p>This creates an important operational trade-off. Deploying infrastructure within a reputable cloud environment may initially reduce friction with reputation-based detection systems, but it also increases exposure to centralized monitoring and provider-side enforcement. Conversely, choosing smaller hosting providers may reduce direct oversight while simultaneously introducing lower IP reputation, weaker infrastructure quality, and greater scrutiny from threat intelligence platforms that routinely associate certain networks with malicious activity.</p>
+
+        <p>Operational planning therefore becomes an exercise in risk management rather than infrastructure procurement. One characteristic that deserves particular attention is geographic placement.</p>
+
+        <p>Defensive technologies increasingly incorporate geolocation as part of their contextual analysis. An organization operating exclusively within Western Europe may legitimately question authentication requests originating from infrastructure located halfway across the world. Likewise, browser security services, fraud detection platforms, and identity providers often enrich network telemetry with geographic metadata before making trust decisions. This does not imply that infrastructure must always reside within the same country as the target organization. Rather, geographic location becomes another variable influencing the overall credibility of the operation. Every deviation from expected patterns increases analytical friction, and analytical friction creates opportunities for detection.</p>
+
+        <p>Geography, however, represents only one layer of a much larger reputation ecosystem. Beneath every public IP address lies an Autonomous System Number (ASN), the administrative entity responsible for announcing and managing that portion of the Internet's routing infrastructure. While less experienced practitioners often evaluate individual IP addresses in isolation, mature defensive organizations frequently operate at the ASN level.</p>
+
+        <p>This distinction matters. Threat intelligence platforms continuously correlate malicious activity across entire network ranges rather than isolated hosts. If a particular provider repeatedly appears in phishing campaigns, malware distribution, or command-and-control infrastructure, its ASN gradually accumulates a historical reputation. Security products can then leverage this information to prioritize inspection, increase detection sensitivity, or outright block traffic originating from those networks.</p>
+
+        <p>For an operator, selecting infrastructure within a poorly regarded ASN may introduce operational risk before a single file has been uploaded. Infrastructure reputation therefore extends beyond simple blacklist checks. Modern defensive ecosystems aggregate enormous volumes of telemetry from DNS queries, passive DNS databases, Certificate Transparency logs, browser safe browsing services, sandbox detonations, endpoint telemetry, spam traps, and global sensor networks. Individually, each source provides only a partial picture. Combined, they produce an increasingly accurate representation of an infrastructure's historical behavior.</p>
+
+        <p>This evolution has fundamentally changed offensive operations. A decade ago, infrastructure primarily existed to host content. Today, infrastructure generates intelligence about itself from the moment it becomes publicly accessible. Domain registration timestamps, DNS propagation, certificate issuance, network relationships, HTTP behavior, TLS fingerprints, and hosting metadata all become observable signals consumed by automated analytical systems.</p>
+
+        <p>In other words, infrastructure begins communicating with defenders long before defenders ever visit the phishing page. This reality explains why infrastructure validation should be treated as a continuous process rather than a deployment milestone.</p>
+
+        <p>Before an engagement begins, operators should understand not only whether their infrastructure functions correctly, but also how that infrastructure appears from an external observer's perspective. Every publicly exposed component contributes metadata that may influence automated classification systems. Operational success therefore depends not simply on building infrastructure that works, but on building infrastructure capable of surviving observation. Ultimately, infrastructure is not merely the platform supporting a phishing campaign.</p>
+
+        <p>It is the operational foundation upon which trust, deception, resilience, and longevity are constructed. Organizations often perceive phishing through the lens of persuasive emails or convincing landing pages. Experienced operators understand that those visible artifacts represent only the surface of a far more complex system. Beneath every successful campaign lies an infrastructure engineered not only to serve content, but to withstand continuous analysis from an Internet that has become increasingly hostile to deception.</p>
+
+        <h2 id="engineering-trust-domains-identity-and-perception">Engineering Trust: Domains, Identity, and Perception</h2>
+
+        <p>If infrastructure is the operational foundation of a phishing engagement, then the domain name is its public identity. Before a victim ever sees a login page or downloads an attachment, they encounter a much simpler question: do I trust where this link is taking me?</p>
+
+        <p>Contrary to what a lot of people assume, that decision is rarely a conscious one. Very few users actually inspect a URL in detail. Even technically proficient professionals tend to reduce domain validation to a rapid visual assessment that lasts maybe half a second. In that brief interval, the brain isn't doing forensic analysis — it's running on heuristics. It scans for recognizable words, familiar brand names, or visual patterns that match past legitimate interactions. Social engineering doesn't exploit ignorance; it exploits how human beings naturally process information when they're under time pressure, and that distinction fundamentally changes how we should think about domain selection.</p>
+
+        <p>Inexperienced operators tend to treat domain choice as an exercise in imitation. They try to reproduce the look of a well-known brand by swapping in visually similar characters, registering obvious typosquats, or jamming keywords like "login," "secure," or "passwordreset" right into the domain. And sure, those tricks occasionally fool inattentive users, but they also create a serious operational weakness. Modern detection systems have gotten exceptionally good at spotting domains that try to look suspiciously similar to major brands. Threat intelligence vendors constantly monitor new registrations, flagging lexical similarities, odd keyword combinations, homograph attacks, and DNS patterns tied to previous campaigns. The domain itself becomes a red flag before any malicious content even gets deployed. Ironically, the harder a domain tries to impersonate its target, the easier it often is to detect.</p>
+
+        <p>Professional operations take a different approach. Instead of asking "how can this domain look like Microsoft?" they ask "what would look completely ordinary in this victim's daily workflow?" The difference is subtle but operationally profound. Trust rarely comes from visual similarity alone — it comes from context. A procurement officer expects invoices from suppliers. A software developer accesses internal repos and cloud dashboards every day. HR teams exchange documents with recruiting platforms. Finance people handle purchase orders from long-standing partners. Every profession has its own digital ecosystem with recurring interactions, trusted services, and predictable communication patterns. Successful social engineering integrates itself into that ecosystem instead of trying to imitate it from the outside.</p>
+
+        <p>That's exactly why intelligence collection is so central to mature engagements. Understanding who an organization works with often matters more than understanding the organization itself. During reconnaissance, mapping out suppliers, logistics providers, payroll services, insurance firms, legal consultants, managed service providers, and cloud vendors gives you a window into existing trust relationships. Those relationships have already overcome the victim's natural skepticism. The goal isn't to create new trust — it's to carefully position your operation within trust that already exists. And trust is cumulative. Employees rarely question something that looks like hundreds of legitimate interactions they've had before.</p>
+
+        <p>This also explains why supplier impersonation keeps showing up in real-world incidents. Organizations spend a fortune protecting their own brands, defensive registrations, DMARC, brand monitoring, the works. But third parties rarely get that level of protection. An external accounting firm, a regional supplier, or a software reseller usually has enough credibility to justify routine communication without any sophisticated brand monitoring of their own. From an attacker's perspective, these trusted intermediaries often offer a much more practical path to credibility than the primary target itself. The operation shifts from brand impersonation to relationship impersonation, and that's significant because relationships are much harder for automated systems to model than trademarks. Human trust networks evolve organically; detection systems mostly look at observable technical artifacts, and that asymmetry creates real opportunities.</p>
+
+        <p>Another thing that gets overlooked is linguistic neutrality. A lot of operators instinctively pick domains with words like "authentication," "passwords," "invoices," or "account" in them, and while that seems logical, it also makes the domain more visible. Modern machine learning systems evaluate domain names before they even look at hosted content — statistical language models, token analysis, entropy measurements, registration metadata, all of it feeds into automated risk scoring. Language itself becomes telemetry. Neutral domains tend to survive longer because they generate fewer immediate flags during classification. The domain shouldn't explain the operation; it should just support the narrative you're building around it.</p>
+
+        <p>The same logic extends to subdomains. Subdomains are one of the most powerful contextual tools available because they let organizations expose distinct identities under a single parent domain. Employees deal with subdomains constantly — authentication portals, knowledge bases, customer environments, cloud dashboards, dev platforms, file-sharing services. None of it looks unusual because it's already embedded in normal operations. For social engineering, subdomains become tools for contextual reinforcement rather than visual deception. A well-chosen subdomain can communicate organizational relevance more effectively than the root domain itself, not by imitating something, but by feeling familiar.</p>
+
+        <p>And that reflects a broader principle that runs through every aspect of modern social engineering. The objective is rarely to create a perfect illusion. Pixel-perfect clones introduce unnecessary complexity, carry recognizable technical fingerprints, and increase the chance of detection through structural similarity analysis. But people don't authenticate legitimacy by comparing HTML source code. They authenticate it by asking themselves a much simpler question: does this feel consistent with everything else I experience during my workday? That question pulls together visual design, language, workflow, branding, timing, communication style — countless subtle cues all operating at once. Trust emerges as a property of the whole experience, not any single technical artifact.</p>
+
+        <p>SSL certificates, browser padlocks, logos, typography, response times, page layout, even minor interface animations — they all contribute to the same psychological goal. Individually, none of them establish legitimacy. Collectively, they reduce uncertainty. And reducing uncertainty is exactly what social engineering is trying to do. The biggest misconception about phishing is that victims fail because they overlook obvious warning signs. In reality, successful campaigns win because they remove enough uncertainty that analytical thinking never becomes necessary. Every operational decision — infrastructure placement, domain selection, branding, page behavior — serves that one purpose. Technical engineering and psychological engineering aren't separate disciplines. In a modern social engineering operation, they're just different expressions of the same objective: building an environment where trust appears to arise naturally.</p>
+
+        <p>This has only been the introduction. In part two, I'll go deeper into the technical side of the operation — infrastructure build-out, domain and certificate strategy, evasion of automated detection systems, and the practical engineering decisions that separate a campaign that survives from one that gets burned within hours.</p>
+
+        <p><a href="./">← back to home</a></p>
+
+      </section>
+    </div>
+  </body>
+</html>
