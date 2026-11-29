@@ -390,7 +390,7 @@ $proc.Start()</code></pre>
 
         <p>Yes, it is a command that executes another command. But more precisely, it evaluates a string passed by the user and executes it as a command. If you submit the same string in the terminal, it is merely echoed.</p>
 
-        <pre><code>Invoke-Expression -Command (Get-Content .\teste.txt)</code></pre>
+        <pre><code>Invoke-Expression -Command (Get-Content .\anything.txt)</code></pre>
 
         <p>The <code>-Command</code> parameter accepts a string. This means you can build that string dynamically—concatenating fragments, decoding Base64, or pulling it from a remote source. And from there, <code>iex</code> will execute the result as though it were typed at the prompt. This is the foundation of nearly every PowerShell fileless technique.</p>
 
