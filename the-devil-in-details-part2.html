@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset='utf-8'>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/assets/css/style.css?v=">
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+    <!-- Setup theme-color -->
+    <!-- start theme color meta headers -->
+    <meta name="theme-color" content="#151515">
+    <meta name="msapplication-navbutton-color" content="#151515">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- end theme color meta headers -->
+
+    <!-- end custom head snippets -->
+
+    <title>JA3, JA4, and TLS Fingerprinting: What Nobody Bothered to Explain to Me</title>
+    <meta name="generator" content="Jekyll v4.4.1" />
+    <meta property="og:title" content="JA3, JA4, and TLS Fingerprinting: What Nobody Bothered to Explain to Me" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="description" content="A technical deep dive into JA3, JA4, and TLS fingerprinting: how TLS negotiations work, what a ClientHello actually contains, why different libraries look different, and how fingerprinting evolved from JA3 to JA4 to the JA4+ family." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="JA3, JA4, and TLS Fingerprinting: What Nobody Bothered to Explain to Me" />
+
+    <style>
+      #main_content p {
+        text-align: justify;
+        text-justify: inter-word;
+      }
+      #main_content pre {
+        background-color: #151515;
+        color: #e6e6e6;
+        padding: 12px 16px;
+        border-radius: 6px;
+        overflow-x: auto;
+        font-size: 0.85em;
+        line-height: 1.45;
+      }
+      #main_content pre code {
+        background-color: transparent;
+        color: inherit;
+        padding: 0;
+        font-size: inherit;
+      }
+      #main_content code {
+        background-color: #2a2a2a;
+        color: #f0f0f0;
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <header>
+      <div class="container">
+        <a id="a-title" href="/">
+          <h1>M1racle</h1>
+        </a>
+        <h2>The Hacker files</h2>
+      </div>
+    </header>
+
+    <div class="container">
+      <section id="main_content">
+
+        <h1 id="ja3-ja4-tls-fingerprinting">The Devil in the Details: JA3, JA4, and TLS Fingerprinting - Part 2</h1>
+
+        <p>When I first ran into TLS fingerprinting, I was working at an offensive security consultancy, and the way we operated on that front simply didn't work. The details under the hood were never taught. If you asked about something like JA3, you got a shrug and a link to a blog post from 2019, and the unwritten rule was "figure it out yourself, be self-taught." I want to be direct about this, because I've heard that argument repeated so many times it has started to sound like wisdom: it is not. It's the stupidest, most selfish thing anyone can say to a colleague with a question. It's stupid because it assumes everyone learns the same way, at the same pace, with the same free time, and it's selfish because it lets the person saying it feel like a self-made expert while contributing absolutely nothing to the person standing in front of them. "Be self-taught" is not a standard. It's an excuse for not doing the work of teaching. It's what people say when they don't want to be bothered, dressed up as a virtue. And it has consequences. I learned by getting it wrong, in public, with nobody around to catch it. No reviewer, no senior engineer, no internal documentation to check against. I was wrong about JA4, wrong about Nginx variables, wrong about what a reverse proxy actually changes, and the only feedback loop was re-reading my own writing months later and realizing how much of it was off. Nobody explained why our phishing infrastructure kept getting flagged within hours while the same setup from other teams seemed to survive for weeks. I figured it out alone, on my own time, mostly by reading packet captures and breaking things. That's not a badge of honor. That's a failure of the environment I was in. So this is the version that incorporates everything I had to learn the hard way, and if your current employer treats this stuff as "the blue team's problem," or assumes everyone will just pick it up on their own because that's what they expect from a red teamer, you're in the same boat I was, and this is for you.</p>
+
+        <h2 id="before-fingerprinting-understanding-the-tls-handshake">Before Fingerprinting: Understanding the TLS Handshake</h2>
+
+        <p>Before getting into JA3, JA4, or any other TLS fingerprinting technique, it is worth understanding what actually happens when a client establishes a secure connection to a server. Otherwise, terms like <em>ClientHello</em>, <em>ServerHello</em>, <em>cipher suite</em>, and <em>TLS extension</em> become little more than names in a list. They are not arbitrary fields, though. Each one represents a decision or a capability exchanged during the connection process, and understanding that exchange is essential to understanding why TLS fingerprinting works.</p>
+
+        <p>When you open an HTTPS website, your browser needs to establish a secure communication channel with the server hosting that website. HTTPS is essentially HTTP running over TLS (Transport Layer Security), a protocol designed to provide confidentiality, integrity, and authentication. Confidentiality means that someone observing the network traffic should not be able to read the contents of the communication. Integrity ensures that data cannot be silently modified in transit. Authentication allows the client to verify that it is communicating with the intended server rather than an impersonator.</p>
+
+        <p>However, the browser cannot simply start sending encrypted HTTP requests immediately. Before application data can be exchanged securely, both sides need to agree on how the connection will be protected. They must negotiate a TLS version, select a cipher suite, establish shared cryptographic secrets, and, in the usual HTTPS scenario, authenticate the server. This negotiation process is known as the <strong>TLS handshake</strong>.</p>
+
+        <h3 id="what-happens-during-a-tls-handshake">What happens during a TLS handshake?</h3>
+
+        <p>Consider what happens when you visit <code>https://example.com</code>. Your browser first establishes a TCP connection to the server, usually on port 443. TCP provides the underlying transport connection, but it does not encrypt the traffic. TLS is negotiated on top of that connection.</p>
+
+        <p>The first important message in a typical TLS handshake is the <strong>ClientHello</strong>. It is sent by the client, which in this case is your browser. Think of it as the browser introducing itself and presenting the cryptographic options it is willing to use. It includes information such as the TLS versions it supports, the cipher suites it can negotiate, and a collection of extensions that provide additional capabilities.</p>
+
+        <p>The server receives this message and evaluates the options presented by the client. It then responds with a <strong>ServerHello</strong>, indicating the parameters selected for the connection. The server is not necessarily choosing from every option available in the protocol; it is selecting from the capabilities the client has offered and the configurations the server supports.</p>
+
+        <p>A simplified view looks like this:</p>
+
+        <pre><code>Browser (Client)                         Web Server
+      |                                       |
+      | -------- TCP connection ------------&gt; |
+      |                                       |
+      | -------- ClientHello ----------------&gt; |
+      |                                       |
+      | &lt;------- ServerHello ---------------- |
+      |                                       |
+      | &lt;------- Certificate ---------------- |
+      |                                       |
+      | &lt;------- Remaining handshake -------- |
+      |                                       |
+      |          Secure connection            |
+      |                                       |
+      | -------- Encrypted HTTP request ----&gt; |
+      | &lt;------- Encrypted HTTP response ---- |</code></pre>
+
+        <p>This diagram is intentionally simplified. The exact sequence of messages depends on the TLS version and the negotiated handshake parameters. TLS 1.2 and TLS 1.3, for example, do not have identical handshake flows. In TLS 1.3, much of the handshake after ServerHello is encrypted, whereas the initial ClientHello and ServerHello remain visible in a conventional TLS connection without Encrypted Client Hello (ECH).</p>
+
+        <p>The distinction matters because a passive network observer does not necessarily see the entire handshake in cleartext. In a conventional TLS connection, however, the ClientHello exposes a substantial amount of information about the client before application traffic becomes encrypted. That information is precisely what makes TLS fingerprinting possible.</p>
+
+        <h3 id="what-is-inside-a-clienthello">What is inside a ClientHello?</h3>
+
+        <p>The ClientHello is not simply a declaration that says "I support TLS." It is a structured message containing several fields that describe the client's TLS capabilities and preferences.</p>
+
+        <p>Some of the most relevant fields are:</p>
+
+        <ul>
+          <li><strong>Supported TLS versions:</strong> the protocol versions the client is capable of negotiating.</li>
+          <li><strong>Cipher suites:</strong> the cryptographic combinations the client is willing to use. These define, among other things, the algorithms used for key exchange, authentication, encryption, and message integrity, depending on the TLS version.</li>
+          <li><strong>Extensions:</strong> optional protocol features and additional parameters that extend the handshake. Examples include Server Name Indication (SNI), supported groups, signature algorithms, ALPN, and supported versions.</li>
+          <li><strong>Supported groups:</strong> the elliptic-curve groups or other key-exchange groups the client can use.</li>
+          <li><strong>Signature algorithms:</strong> the signature schemes the client supports for authentication during the handshake.</li>
+          <li><strong>Key shares:</strong> cryptographic key-exchange material that the client sends to help establish shared secrets, particularly in TLS 1.3.</li>
+        </ul>
+
+        <p>These fields are not random. Their presence, absence, values, and ordering can vary depending on the TLS library, browser, operating system, application, and configuration responsible for creating the connection.</p>
+
+        <p>For example, Chrome, Firefox, Safari, and a Python application using OpenSSL may all connect to the same server using TLS 1.3. Yet their ClientHello messages can look noticeably different. They may advertise different cipher suite lists, include different extensions, use different extension ordering, or support different groups and signature algorithms.</p>
+
+        <p>That distinction is important: <strong>TLS fingerprinting does not primarily identify what a client does after the connection is established. It examines how the client presents its TLS capabilities while establishing the connection.</strong></p>
+
+        <h3 id="what-is-a-tls-fingerprint">What is a TLS fingerprint?</h3>
+
+        <p>A TLS fingerprint is a compact representation of characteristics extracted from a TLS handshake. Rather than inspecting the encrypted HTTP request or trying to determine the exact application running on the client, a fingerprinting system analyzes observable properties of the handshake and converts them into a representation that can be compared against other connections.</p>
+
+        <p>The underlying idea is relatively straightforward. If different TLS implementations construct their ClientHello messages in different ways, those differences can be used to distinguish connection profiles.</p>
+
+        <p>Imagine three clients connecting to the same server:</p>
+
+        <ul>
+          <li>A Chrome browser running on Windows.</li>
+          <li>A Firefox browser running on Linux.</li>
+          <li>A Python script using a TLS library.</li>
+        </ul>
+
+        <p>All three may request the same URL, negotiate the same TLS version, and eventually exchange similar HTTP requests. From the application's perspective, their behavior may appear nearly identical. At the TLS layer, however, their initial handshakes may reveal differences in supported cipher suites, extensions, supported groups, and other parameters.</p>
+
+        <p>A fingerprinting system extracts selected characteristics from those messages and produces a value that represents the observed TLS configuration. This value can then be compared with fingerprints collected from known browsers, libraries, and other TLS implementations.</p>
+
+        <p>It is important to understand what this does and does not tell us. A TLS fingerprint is not a cryptographically verified identity. It does not prove that a connection originated from Chrome, Firefox, or any particular operating system. It indicates that the observed handshake resembles a particular TLS implementation or configuration. Different applications can share similar fingerprints, and a single application can produce different fingerprints across versions, platforms, and configurations.</p>
+
+        <p>This is why TLS fingerprints are best understood as <strong>behavioral indicators</strong>, not definitive identifiers.</p>
+
+        <h3 id="from-handshake-fields-to-ja3-and-ja4">From handshake fields to JA3 and JA4</h3>
+
+        <p>This brings us to JA3 and JA4.</p>
+
+        <p>Looking at a raw ClientHello manually is not particularly practical when analyzing thousands or millions of connections. The message contains multiple fields, lists, and extensions, and comparing them individually would be cumbersome. JA3 and JA4 address this problem by extracting selected characteristics from the ClientHello and representing them in a standardized format.</p>
+
+        <p>JA3, for example, takes specific values from the ClientHello, including the TLS version, cipher suites, extensions, supported groups, and EC point formats. It serializes these values into a string and calculates an MD5 hash of that string. The resulting hash provides a compact representation that can be stored, indexed, and compared across connections.</p>
+
+        <p>JA4 follows a different approach. Instead of relying on a single MD5 hash of the serialized fields, it produces a structured fingerprint that preserves more information in a readable prefix and uses hashes for selected components. It also introduces normalization choices intended to make fingerprints more resilient to certain variations, such as changes in extension ordering.</p>
+
+        <p>Neither method captures every detail of the TLS handshake, and neither should be treated as a complete description of a client. They are defined ways of extracting and representing selected handshake characteristics.</p>
+
+        <p>The important point is that <strong>JA3 and JA4 do not create the differences between browsers and TLS libraries. They provide a way to measure and represent differences that already exist in the way those implementations construct their handshakes.</strong></p>
+
+        <p>With that foundation in place, we can examine what JA3 actually extracts, how its fingerprint is constructed, why its approach has limitations, and what JA4 changes.</p>
+
+        <h2 id="the-packet-that-arrives-before-your-code-runs">The packet that arrives before your code runs</h2>
+
+        <p>A conventional HTTPS connection over TLS/TCP starts with a ClientHello. It travels in plaintext, before any encryption is negotiated, which means anyone on the path can read it and profile it. That packet carries the TLS version the client supports, the list of cipher suites it accepts, the extensions it has enabled, the elliptic curves it knows about, and the EC point formats. Every TLS library builds this packet a little differently. Chrome, using BoringSSL, has one shape. Firefox, on NSS, has another. Python with <code>requests</code>, which rides on OpenSSL, has a third. Go with stock <code>crypto/tls</code> has a fourth. These shapes produce <strong>recurring patterns</strong>, which is why a server can pull the fields out and turn the combination into an identifier. But "recurring" is not the same as "invariant." A TLS implementation can present recognizable characteristics without producing the exact same fingerprint on every connection. GREASE values, extension permutation, library updates, and configuration changes can all alter the result. So the right framing is "recurring implementation patterns," not "stable across every connection."</p>
+
+        <p>One clarification: this plaintext ClientHello description is accurate for TLS over TCP. For QUIC, the ClientHello is carried inside QUIC Initial packets, which have cryptographic protection, although the keys protecting Initial packets are derivable by observers who know the protocol procedure. So the on-wire representation is not identical to a conventional TLS-over-TCP ClientHello, and if you're fingerprinting HTTP/3 you're working with a different collection model. The JA4 family accounts for this by distinguishing transport protocols in its prefix.</p>
+
+        <p>Here's why this matters if you work with phishing infrastructure, on either side. The client fingerprint is generated before any HTTP header exists. Before the User-Agent, before cookies, before anything the application can control. A WAF or an NDR that looks at JA3 or JA4 can flag a scanner, a sandbox, or a non-browser client even when the User-Agent has been spoofed to look like Chrome. The practical consequence is that a phishing server that serves the same content to everyone will get visited by URL scanners and sandboxes, which may classify the page as suspicious before the first real victim ever shows up. And on the operational side, nobody on the team will understand why, because nobody on the team bothered to learn this. I know the feeling.</p>
+
+        <h2 id="client-side-fingerprints-versus-server-side-fingerprints">Client-side fingerprints versus server-side fingerprints</h2>
+
+        <p>JA3 and JA4, in the way I use them here, are fingerprints of the <strong>client</strong> TLS stack, built from the ClientHello that the client sends <em>before the server responds</em>. If you put an Nginx reverse proxy in front of an application, that proxy terminates the TLS connection and opens a separate one to the backend, but it does not retroactively rewrite the ClientHello that the client already sent. A monitoring system sitting at the ingress can still extract the client-side fingerprint from the connection between the client and the proxy. The proxy changes what <strong>the server side</strong> presents in the ServerHello, and that's where the sibling fingerprints come in. <strong>JA3S</strong> hashes the server's response, and <strong>JA4S</strong> does the same within the JA4 family. The pair provides additional context about the client-server negotiation and can improve correlation, but it should not be treated as a unique identifier of a specific application or endpoint. I originally wrote that the pair "pins" a client-server combination, and that was too strong. Correlation is not identification.</p>
+
+        <p>So when I talk about a reverse proxy changing what scanners observe, I'm talking about the <strong>server-side</strong> fingerprint (JA3S/JA4S) and the cipher negotiation behavior the infrastructure presents, not about magically hiding the client-side fingerprint (JA3/JA4) of whoever connects to it. The evasion value of a proxy is that it stops the application from doing the server-side handshake itself, which is what leaks the tool's identity. The client-facing fingerprint of whoever connects to the proxy is a separate problem, and it's the one fingerprint-based content differentiation addresses.</p>
+
+        <h2 id="why-ja3-reports-tls-12-for-tls-13-clients">Why JA3 reports TLS 1.2 for TLS 1.3 clients</h2>
+
+        <p>JA3 pulls five fields from the ClientHello: version, ciphers, extensions, curves, and EC point formats. The version field it uses is the <code>legacy_version</code> field, not the list of versions advertised in the <code>supported_versions</code> extension. In TLS 1.3, a client <strong>must</strong> set <code>legacy_version</code> to <code>0x0303</code> (TLS 1.2) and put the real version information in the <code>supported_versions</code> extension at <code>0x0304</code>. This means a perfectly normal TLS 1.3 client shows up in JA3 with the decimal value 771, which reads as TLS 1.2, even though it speaks TLS 1.3. If you've ever looked at a JA3 string and thought "why is this modern browser claiming TLS 1.2," that's why. JA4 handles this better because it reads the highest value in <code>supported_versions</code> when that extension is present, and only falls back to the protocol version field when it isn't.</p>
+
+        <p>This matters operationally because if you're building a JA3 allowlist and you filter on version numbers assuming 772 or higher means TLS 1.3, you're going to exclude every real TLS 1.3 client on the planet.</p>
+
+        <h2 id="reading-a-ja4-header-correctly">Reading a JA4 header correctly</h2>
+
+        <p>The JA4 prefix distinguishes <strong><code>t</code> for TLS over TCP, <code>q</code> for QUIC, and <code>d</code> for DTLS</strong>, not just TCP and QUIC. The SNI indicator is <strong><code>d</code> when the ClientHello contains the SNI extension and <code>i</code> when it does not</strong>. The specification describes these as domain and IP connections respectively, but the field itself represents presence or absence of SNI, not the destination address; a connection to a hostname without SNI would also land on <code>i</code>. The ALPN component is the <strong>first and last character of the first advertised ALPN</strong>, or <code>00</code> if none is present, so <code>http/1.1</code> becomes <code>h1</code> and <code>h2</code> stays <code>h2</code>.</p>
+
+        <p>The part that matters for evasion is what actually enters the hash. JA4 <strong>sorts cipher suite IDs and extension IDs before hashing</strong>, which is why extension permutation doesn't produce a new JA4. But the <strong>signature algorithms, when present, are appended in their original presented order</strong>, not sorted, because their order is itself stable and meaningful. And <strong>SNI and ALPN are excluded from the extension list used in the JA4_c calculation</strong>, because they're already represented separately in the readable prefix. The total extension count in the prefix still includes both, but the hash itself does not. So the accurate statement is that what changes JA4 is the composition of the cipher list, the extension types included in JA4_c (SNI and ALPN excluded), and the signature algorithm list and its original order.</p>
+
+        <p>One nuance that matters: JA4 is composed of three separate components. <code>JA4_a</code> is the readable prefix containing the connection characteristics. <code>JA4_b</code> is a truncated SHA-256 hash of the sorted, non-GREASE cipher suite list. <code>JA4_c</code> is a separate truncated SHA-256 hash of the sorted, non-GREASE extension IDs, excluding SNI and ALPN, followed by the signature algorithms in their original presented order. Unlike JA3, which includes a dedicated curves field, JA4 does not hash the internal curve list separately; when the <code>supported_groups</code> extension (<code>0x000a</code>) is present, it is treated as a standard extension type in that list, so changing which curves a client offers only shifts JA4 if the presence of the extension itself changes.</p>
+
+        <h2 id="ja4s-and-the-servers-extension-order">JA4S and the server's extension order</h2>
+
+        <p>JA4 normalizes the client's extension list by sorting extension identifiers and removing GREASE values. JA4S, by contrast, fingerprints the server's response as observed in the ServerHello. The two methods therefore characterize different parts of the TLS negotiation. This distinction matters because the ServerHello is influenced not only by the server implementation but also by the ClientHello it receives. A different client handshake can produce a different JA4S response from the same server. A stock Nginx and a CDN edge may therefore produce different JA4S fingerprints. This is one reason a JA4 and JA4S pair can provide more context than either fingerprint alone.</p>
+
+        <h2 id="where-ja3-came-from-and-why-ja4-exists">Where JA3 came from, and why JA4 exists</h2>
+
+        <p>JA3 was introduced in 2017 as a straightforward way to represent the characteristics of a TLS ClientHello. It extracted five fields, concatenated their values, and calculated an MD5 hash. For years, this approach was useful because many TLS implementations produced relatively consistent ClientHello structures. The problem was that JA3 preserved the original ordering of the values it extracted, including the order of TLS extensions.</p>
+
+        <p>That design became more problematic in January 2023, when Chrome introduced ClientHello extension permutation. Instead of sending extensions in a fixed sequence, Chrome began varying their order between connections. Since JA3 treated that ordering as part of the fingerprint, the same browser could produce multiple different hashes. This made fingerprint correlation less reliable for affected clients, while automated tools that continued to send extensions in a fixed order retained comparatively predictable fingerprints.</p>
+
+        <p>JA4 addressed this limitation by introducing normalization. It sorts cipher suite and extension identifiers before hashing, removes GREASE values, and preserves the original order of signature algorithms. It also separates some information into a readable prefix, including the transport protocol, SNI presence, and ALPN characteristics, rather than putting everything into a single opaque hash.</p>
+
+        <p>The distinction matters when discussing fingerprint-based detection and evasion. <strong>JA3 is sensitive to the ordering of the fields it serializes, whereas JA4 deliberately normalizes selected parts of the ClientHello.</strong> A client that changes only the order of its cipher suites or extensions may produce a different JA3 fingerprint without necessarily changing its JA4 fingerprint. Conversely, changes to the actual composition of those lists, or to the signature algorithm sequence, can still affect the resulting JA4.</p>
+
+        <p>This does not make JA4 immune to fingerprint variation, nor does it mean that every client using the same browser family will produce an identical fingerprint. It means that JA4 makes deliberate choices about which differences should be preserved and which should be normalized. Understanding those choices is important when evaluating fingerprint-based detection, particularly when distinguishing genuine browser behavior from automated clients. Fingerprinting did not remain a purely analytical technique. As JA3 became more widely adopted in security products and network monitoring systems, the characteristics of a TLS connection increasingly became part of how automated traffic was classified. That created an interesting consequence: the same information defenders used to distinguish legitimate clients from automated tools could also be used by operators of malicious infrastructure to decide which connections should be allowed to reach their applications. In other words, fingerprinting became relevant not only to detection, but also to traffic selection. And that is where things started to get more interesting.</p>
+
+        <h2 id="the-industrialization-of-evasion">The industrialization of evasion</h2>
+
+        <p>Once TLS fingerprints became widely used to characterize client and server behavior, they also became useful to systems designed to distinguish legitimate visitors from automated analysis infrastructure. This is particularly relevant in the phishing ecosystem, where commercial services increasingly incorporate traffic classification into the infrastructure used to host and deliver phishing pages. Blacksite, an adversary-in-the-middle phishing kit, is sold alongside Cloaked.gg, a cloaking service designed to keep phishing pages away from automated URL analysis by serving benign decoys to suspected scanners. Cloaked.gg reportedly uses several filtering criteria, including VPNs, proxies, Tor, datacenter networks, and visitors whose JA3 or JA4 fingerprints match known tooling or indicators associated with automated analysis. It also blocks traffic from AWS, Google Cloud, and Azure ASNs while serving AI-generated decoy pages to suspected scanners.</p>
+
+        <p>What matters here is that fingerprinting has become part of a broader traffic classification process. A TLS fingerprint does not independently establish whether a connection belongs to a browser, a scanner, or a particular application. It describes observable characteristics of the TLS implementation participating in the handshake. Different applications can share the same TLS library and produce identical fingerprints, while legitimate clients can also exhibit unusual characteristics. Consequently, fingerprint matches are most useful when evaluated alongside other attributes of the connection rather than treated as definitive identification.</p>
+
+        <p>Defensive systems follow the same principle. JA3 and JA4 can be compared against curated fingerprint databases and locally established rarity baselines, then correlated with User-Agent strings, HTTP headers, HTTP/2 characteristics, navigation behavior, IP reputation, DNS activity, and request timing. The objective is not to identify a client from a single hash, but to build a more reliable picture from multiple independent signals. A connection that presents a familiar browser fingerprint but exhibits unusual HTTP behavior may still warrant investigation; conversely, an uncommon fingerprint is not necessarily evidence of malicious activity.</p>
+
+        <p>There is another aspect of fingerprint visibility that becomes important when examining these environments: the client and server fingerprints do not necessarily describe the same software component. JA4 characterizes the client observed by the receiving endpoint, while JA4S describes the server's response to the negotiated TLS connection. In an architecture where a reverse proxy or CDN terminates TLS, the server-side characteristics visible to an external observer belong to that intermediary, not necessarily to the application running behind it. Understanding this distinction is essential when interpreting fingerprints collected from real infrastructure, because the software generating the application response may not be the software participating in the TLS handshake.</p>
+
+
+        <h2 id="what-changes-when-a-reverse-proxy-terminates-tls">What changes when a reverse proxy terminates TLS</h2>
+
+        <p>The most consequential architectural decision is who terminates TLS on the server side. Tools written in Go, Python, or Node.js typically carry recognizable server-side TLS profiles because they use the language's default libraries. If the application handles the handshake itself, its server-side fingerprint is going to out it. If a reverse proxy (Nginx, Caddy, or a CDN) terminates TLS and the application listens only on loopback in plain HTTP, then the server-side profile captured by JA4S reflects the proxy's TLS behavior rather than the application's TLS implementation on that connection. It does <strong>not</strong> hide the client-side fingerprint (JA4) of whoever connects to the proxy, and it does not make the proxy invisible; it changes what the server side looks like.</p>
+
+        <p>Here's an Nginx config that handles TLS 1.3 ciphers correctly, as an illustration of what server-side negotiation looks like. The <code>ssl_ciphers</code> directive uses OpenSSL's pre-TLS 1.3 cipher-list syntax; TLS 1.3 suites are configured separately with <code>ssl_conf_command Ciphersuites</code>. Stuffing <code>TLS_AES_256_GCM_SHA384</code> into <code>ssl_ciphers</code> alongside TLS 1.2 names is the kind of thing that "works" in a lab and then confuses you in production. Two compatibility notes: <code>ssl_conf_command</code> has been available since Nginx 1.19.4 and forwards the directive to the underlying OpenSSL configuration, so it requires an Nginx/OpenSSL pair that understands the command. Check <code>nginx -V</code> before assuming the config applies. And notice that with <code>ssl_prefer_server_ciphers off</code>, the server does <strong>not</strong> impose its own order on TLS 1.2 cipher selection; the client's preference is used. So the order in <code>ssl_ciphers</code> is a list of what's acceptable, not a guarantee of what gets negotiated.</p>
+
+        <pre><code>server {
+    listen 443 ssl http2;
+    server_name example.internal;
+
+    ssl_certificate     /etc/letsencrypt/live/example.internal/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.internal/privkey.pem;
+
+    ssl_protocols TLSv1.3 TLSv1.2;
+
+    # TLS 1.2 and below: OpenSSL cipher-list syntax.
+    # With ssl_prefer_server_ciphers off, the client's preference wins;
+    # this list defines what is acceptable, not the negotiated order.
+    ssl_ciphers 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256';
+
+    # TLS 1.3: separate directive (Nginx &gt;= 1.19.4), forwarded to OpenSSL
+    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256;
+
+    ssl_ecdh_curve X25519:secp256r1:secp384r1;
+    ssl_prefer_server_ciphers off;
+    ssl_session_tickets off;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</code></pre>
+
+        <p>What this config does is present a sane, modern server-side negotiation profile. What it does not do is make the server's JA4S look like Chrome's, because JA4S preserves the server's observed extension order and a stock Nginx looks like a stock Nginx. Don't oversell what the proxy buys you.</p>
+
+        <h2 id="the-callback-channel-is-a-separate-connection">The callback channel is a separate connection</h2>
+
+        <p>The callback channel deserves the same attention as the page server, and it's where the architecture story gets interesting. A tool that uses Python's <code>requests</code> or Go's <code>net/http</code> to communicate with an external collector exposes the TLS characteristics of its own client stack. That traffic can be analyzed independently of the TLS connection used by visitors to reach the server. In other words, putting a reverse proxy in front of a landing page does nothing to change the client-side fingerprint of an outbound callback. The two connections have different roles, different handshakes, and potentially different fingerprints. You can spend all your effort on the front door and leave the back door wide open.</p>
+
+        <p>The cleanest way to <em>observe</em> this difference is to compare what a few different clients present to a fingerprint-checking endpoint. This is a lab demonstration, not an operational recipe: <code>tls.browserleaks.com</code> returns the fingerprint its server observes, so you can see the effect of the <code>impersonate</code> parameter on the handshake:</p>
+
+        <pre><code># pip install curl_cffi
+# Lab demonstration: compare the TLS fingerprint a server observes for
+# different client profiles. No credentials, no target infrastructure.
+from curl_cffi import requests as crequests
+
+for profile in ["chrome", "firefox", "safari"]:
+    resp = crequests.get("https://tls.browserleaks.com/json", impersonate=profile)
+    data = resp.json()
+    print(profile, "-&gt;", data.get("ja3_hash"), data.get("ja4"))</code></pre>
+
+        <p>I'm deliberately not saying it "links against BoringSSL," because the underlying implementation depends on the profile and the build path; what matters is that the impersonation reproduces the handshake shape the target profile would send, not which library happens to be underneath. Two more caveats. A TLS fingerprint is not the whole browser identity; HTTP/2 frame characteristics, ALPN, and header ordering feed into modern detection too. And pinning a single profile forever is its own kind of static fingerprint.</p>
+
+        <p>On the <code>curl_cffi</code> profile question specifically, there is a <strong>third-party report</strong> in issue #500, opened on <strong>February 15, 2025</strong>, in which a user describes encountering Cloudflare challenges while using Chrome impersonation, compares specific Chrome versions, and notes observed differences in the ClientHello. It is an individual observation from one user's adapter, not a controlled study, and it should not be read as a general conclusion about Cloudflare's detection behavior across the <code>chrome116</code>-<code>chrome124</code> family or any other range. What it does illustrate is the broader point that profile freshness matters and that a single pinned profile is not a durable strategy.</p>
+
+        <p>The Go side of this same problem is well documented, even though I'm not going to ship a half-tested transport wrapper in this article. The Tor Project's <code>meek_lite</code> and <code>emp3r0r</code>'s <code>tun</code> package both illustrate the additional work involved in integrating <code>uTLS</code> with HTTP transports. By default, <code>http.Transport</code> conservatively disables automatic HTTP/2 when a custom TLS dialer is provided. Although <code>ForceAttemptHTTP2</code> can explicitly enable HTTP/2 in this situation, the transport still needs to correctly handle the negotiated protocol and the connection state exposed by the custom TLS implementation. If that's your stack, read those implementations instead of trusting a snippet.</p>
+
+        <h2 id="encrypted-client-hello">Encrypted Client Hello</h2>
+
+        <p>I said the ClientHello travels in plaintext and can be inspected by any observer on the path. That's the traditional model for TLS over TCP, and it's the model most of this article was built on, but it's not the whole picture anymore. <strong>Encrypted Client Hello (ECH)</strong>, standardized in RFC 9849 in March 2026, encrypts the inner ClientHello, including sensitive fields like the SNI, while leaving an outer ClientHello visible on the wire. ECH doesn't make the initial message disappear from passive observation—an observer still sees the outer ClientHello and can fingerprint it—but that fingerprint describes the visible outer message, not the protected inner ClientHello. Its availability depends on the client, the server, and the infrastructure in between, and if you're reasoning about what passive observation can see, ECH is part of the answer now, and a model that ignores it is incomplete.</p>
+
+        <h2 id="fingerprint-based-content-differentiation">Fingerprint-based content differentiation: the mechanism, not the recipe</h2>
+
+        <p>The mechanism behind conditional cloaking is simple to describe even if you never build it: a proxy inspects the client-side fingerprint (JA3 or JA4) and serves different content depending on what it sees. This is the same mechanism defensive filtering uses, and it's the same mechanism commercial cloaking services sell. What differs is the policy and the content, and that's where the ethical line sits, not in the fingerprint lookup itself.</p>
+
+        <p>Two things about the implementation are worth knowing even if you're only on the defensive side. First, <code>$http_ssl_ja3</code> is <strong>not a native Nginx variable</strong>, and the <code>$http_</code> prefix normally refers to incoming HTTP headers, which is misleading because the ClientHello is processed before an HTTP request exists. The variable is exposed by third-party modules, and the two popular ones work differently enough that you cannot mix their instructions.</p>
+
+        <p><strong>fooinha/nginx-ssl-ja3</strong> exposes <code>$http_ssl_ja3</code> and <code>$http_ssl_ja3_hash</code>, requires a patch to the Nginx source for the ClientHello early callback, and does not require an OpenSSL patch on systems with OpenSSL &ge; 1.1.1. Its sorting behavior is opt-in at compile time: <code>--with-cc-opt='-DJA3_SORT_EXT'</code> sorts extensions before fingerprinting and explicitly produces a <strong>non-standard but stable</strong> fingerprint, because Chrome 110+ and recent Firefox randomize extension order. There is no <code>ngx_ja3 on</code> directive in this project; the variables exist once the module is built and loaded. The project's README also warns that it is not production-ready, so it should be treated as an implementation reference rather than a drop-in production solution.</p>
+
+        <p><strong>phuslu/nginx-ssl-fingerprint</strong> takes a different route. It patches both Nginx and OpenSSL, exposes <code>$http_ssl_ja3</code>, <code>$http_ssl_ja3_hash</code>, <code>$http_ssl_greased</code>, <code>$http_ssl_ja4</code>, and <code>$http2_fingerprint</code>, and provides the <code>ja3</code> and <code>ja4</code> directives, both enabled by default. Its JA3 extension list is sorted by default through <code>ja3_hash_sorted</code>, but this behavior can be disabled to preserve the original ClientHello wire order. Consequently, the default JA3 output differs from the standard wire-order representation for clients that do not shuffle their extensions. This is a deliberate algorithmic modification, not an alternative representation that necessarily matches the original.</p>
+
+        <p>A minimal <code>map</code> for the phuslu module, showing the shape of the lookup without committing to a policy:</p>
+
+        <pre><code># Requires a build with phuslu/nginx-ssl-fingerprint (patched Nginx + OpenSSL).
+# JA3 and JA4 are enabled by default; ja3 is shown here for clarity.
+
+map $http_ssl_ja3 $fingerprint_class {
+    default                             "unknown";
+    "cd08e31494f9531f560d64c695473da9" "chrome";
+    "3b5074b1b5d032e5620f69f9f700ff0e" "firefox";
+}
+
+server {
+    listen 443 ssl;
+    ja3 on;
+
+    location / {
+        # The classification is available to the application or to a
+        # conditional rule; what you do with it is a policy decision.
+        add_header X-Client-Fingerprint-Class $fingerprint_class always;
+        proxy_pass http://127.0.0.1:8080;
+    }
+}</code></pre>
+
+        <p>The hashes are illustrative. There is a second architectural problem worth naming for anyone reasoning about detection: if a CDN sits in front of the server, the origin Nginx does not automatically receive the original ClientHello, because the CDN terminates TLS at the edge. The origin sees a different connection, and any client-side fingerprint it computes is from the CDN's connection to the origin, not from the visitor's browser. Anything that depends on the client's fingerprint has to be decided at the edge or by forwarding trusted information from it.</p>
+
+        <h2 id="evilginx-and-the-on-premises-phishing-problem">Evilginx and the on-premises phishing problem</h2>
+
+        <p>This is where everything we've discussed stops being abstract. Evilginx is the most widely used open-source adversary-in-the-middle phishing framework, and it is a reverse proxy. When a victim connects to the phishing domain, Evilginx terminates the TLS session and establishes a new TLS connection to the legitimate target, forwarding the authentication flow and capturing credentials and session cookies in the process. Architecturally, it's the exact pattern I described above: a proxy in front, a backend behind it. The difference is that the "backend" is Microsoft, Okta, or whatever the target service happens to be.</p>
+
+        <p>Here's the part that matters for TLS fingerprinting. Evilginx is written in Go, and the implementation examined in the cited network analysis produces an outbound TLS fingerprint associated with Go's <code>crypto/tls</code> stack. That fingerprint is predictable enough to be distinguishable from mainstream browser profiles, although it is not unique to Evilginx and can overlap with other Go applications. This distinction matters: the fingerprint identifies characteristics of the TLS implementation, not the phishing framework itself. You can put a CDN in front of the phishing domain to absorb scanners and present a generic server-side profile to inbound visitors, but the outbound connection from Evilginx to <code>login.microsoftonline.com</code> or <code>okta.com</code> is a separate handshake with its own client-side fingerprint. A defender who can observe that outbound leg, through TLS inspection at an egress point, through a sensor with the right visibility, or through correlation with other signals, has a meaningful indicator that something on the network is proxying auth traffic with a non-browser TLS stack.</p>
+
+        <p>Evilginx and its commercial ecosystem have also incorporated anti-analysis capabilities. In particular, Evilginx Pro's BotGuard documentation describes JA4-based filtering alongside browser and User-Agent checks, allowing the framework to distinguish suspected automated traffic from ordinary visitors. This is the same conditional filtering mechanism discussed earlier, but deployed on the phishing infrastructure itself. There's also documented community guidance around putting Evilginx behind a proxy or Cloudflare specifically to blunt JA3 and JA3S detection of the server side, and references to <code>uTLS</code>-based fingerprint evasion for the outbound leg. The arms race is right there in the setup guides.</p>
+
+        <p>What this means in practice is that the on-premises phishing operator has two fingerprint surfaces to worry about, not one. The <strong>inbound</strong> surface is what scanners see when they hit the phishing domain: the server-side fingerprint (JA4S) of whatever is terminating TLS there, plus the client-side fingerprint (JA4) of the scanner itself. The <strong>outbound</strong> surface is what the legitimate service and any egress monitoring sees when Evilginx connects to it: a client-side fingerprint produced by Evilginx's own TLS stack. A CDN or a front proxy handles the first. The second requires either terminating the outbound TLS inside a stack whose fingerprint matches a browser, or accepting that the outbound leg is the detectable one. And for the defender, the lesson is symmetric: if you're only looking at inbound traffic to suspicious domains, you're missing the half of the conversation where the proxy's own TLS stack is exposed.</p>
+
+        <h2 id="a-note-on-licensing">A note on licensing</h2>
+
+        <p>JA4 and the rest of the JA4+ family do not all share the same license. The JA4 algorithm itself is BSD 3-Clause, while JA4S, JA4X, JA4H, and the other JA4+ components are covered by the FoxIO License 1.1. If you're planning to incorporate an implementation into a commercial product or service, read the license terms for the specific component you're using, not just the repository as a whole.</p>
+
+        <h2 id="what-actually-matters">What actually matters</h2>
+
+        <p>JA3 and JA4 evasion is an architecture problem, and the architecture is simpler to reason about than the folklore suggests. The first decision is who terminates TLS on the server side: if the application does it, the server-side fingerprint (JA4S) outs the tool; if a proxy or CDN does it, the server-side profile blends in, while the client-side fingerprint (JA4) of whoever connects remains observable at the ingress. The second is which server-side negotiation profile is presented, and whether TLS 1.3 ciphers were configured with <code>ssl_conf_command Ciphersuites</code> instead of being stuffed into <code>ssl_ciphers</code>. The third is what gets served to whom, and that's a policy question rather than a TLS question. The fourth is rotation on the client side, because callbacks and beacons are fingerprinted too, and as Evilginx demonstrates, the outbound leg of an AiTM proxy is itself a client connection that has to be considered.</p>
+
+        <p>And here's what I actually took away from all of this, after years of getting it wrong and more corrections than I'd like to admit. The details matter: the <code>legacy_version</code> field, the fact that SNI and ALPN sit outside the extension hash, the difference between normalizing a client's extension order and preserving a server's, the GREASE handling that differs between JA4 and JA4S, and the distinction between the client-side fingerprint and the server-side one that a reverse proxy actually changes. But the reason any of it matters is simpler. Understanding what happens during the handshake is part of the job. It doesn't belong to the Blue Team or the Red Team; it belongs to anyone who wants to know why a connection was flagged, why a campaign died, or why a scanner reached a page it should never have seen. You don't need to be the person who wrote the JA4 specification to benefit from knowing what it sees. You just need someone to sit down and explain it, which, at my old company, nobody did, because apparently "self-taught" was the answer to every question. I learned it from packet captures, late nights, campaigns that failed for reasons nobody could articulate, and from being publicly wrong with no one around to correct me. If you're reading this because you're in the same position I was, treat it as the briefing you should have gotten. And if you're a manager wondering why your phishing simulations keep getting caught in thirty minutes, maybe the answer isn't the tool. Maybe it's that you never gave anyone the time to learn what's actually happening on the wire, and you never gave anyone the feedback that would have caught the mistakes before they shipped.</p>
+
+        <h2 id="references">References</h2>
+
+        <p><strong>Fastly, "A First Look at Chrome's TLS ClientHello Permutation in the Wild,"</strong> by Jonathan Foote, Arun Kumar, Will Woodson, and the Fastly Security Research Team, published February 8, 2023. <a href="https://www.fastly.com/blog/a-first-look-at-chromes-tls-clienthello-permutation-in-the-wild" rel="noopener noreferrer">https://www.fastly.com/blog/a-first-look-at-chromes-tls-clienthello-permutation-in-the-wild</a>.</p>
+
+        <p><strong>Salesforce Engineering, "TLS Fingerprinting with JA3 and JA3S,"</strong> by John Althouse, Jeff Atkinson, and Josh Atkins. <a href="https://engineering.salesforce.com/tls-fingerprinting-with-ja3-and-ja3s-247362855967/" rel="noopener noreferrer">https://engineering.salesforce.com/tls-fingerprinting-with-ja3-and-ja3s-247362855967/</a>.</p>
+
+        <p><strong>FoxIO, JA4+ specification,</strong> repository <a href="https://github.com/FoxIO-LLC/ja4" rel="noopener noreferrer">https://github.com/FoxIO-LLC/ja4</a>.</p>
+
+        <p><strong><code>CarterPerez-dev/Cybersecurity-Projects</code>, <code>learn/ALGORITHMS.md</code>,</strong> <a href="https://github.com/CarterPerez-dev/Cybersecurity-Projects/blob/main/PROJECTS/intermediate/ja3-ja4-tls-fingerprinting/learn/ALGORITHMS.md" rel="noopener noreferrer">https://github.com/CarterPerez-dev/Cybersecurity-Projects/blob/main/PROJECTS/intermediate/ja3-ja4-tls-fingerprinting/learn/ALGORITHMS.md</a>.</p>
+
+        <p><strong>Centinel Analytica, "TLS fingerprinting explained: JA3 vs JA4,"</strong> by Frederick Jahn, published March 22, 2026. <a href="https://www.centinelanalytica.com/blog/tls-fingerprinting-explained" rel="noopener noreferrer">https://www.centinelanalytica.com/blog/tls-fingerprinting-explained</a>.</p>
+
+        <p><strong>RFC 9849, "Encrypted Client Hello,"</strong> IETF, March 2026. <a href="https://www.rfc-editor.org/rfc/rfc9849.html" rel="noopener noreferrer">https://www.rfc-editor.org/rfc/rfc9849.html</a>.</p>
+
+        <p><strong>Nginx <code>ngx_http_ssl_module</code> documentation,</strong> <a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html" rel="noopener noreferrer">https://nginx.org/en/docs/http/ngx_http_ssl_module.html</a>. It documents <code>ssl_ciphers</code>, <code>ssl_prefer_server_ciphers</code>, <code>ssl_conf_command</code> (available since Nginx 1.19.4, forwarded to the OpenSSL configuration), and <code>ssl_conf_command Ciphersuites</code> for TLS 1.3.</p>
+
+        <p><strong>fooinha/nginx-ssl-ja3 README,</strong> <a href="https://github.com/fooinha/nginx-ssl-ja3" rel="noopener noreferrer">https://github.com/fooinha/nginx-ssl-ja3</a>.</p>
+
+        <p><strong>phuslu/nginx-ssl-fingerprint README,</strong> <a href="https://github.com/phuslu/nginx-ssl-fingerprint" rel="noopener noreferrer">https://github.com/phuslu/nginx-ssl-fingerprint</a>.</p>
+
+        <p><strong><code>curl_cffi</code> issue #500,</strong> opened February 15, 2025. <a href="https://github.com/lexiforest/curl_cffi/issues/500" rel="noopener noreferrer">https://github.com/lexiforest/curl_cffi/issues/500</a>. Individual observation, not a controlled study.</p>
+
+        <p><strong><code>uTLS</code>-based transport implementations</strong> for the Go callback path: the Tor Project's <code>meek_lite</code> <code>utls_transport.go</code> and <code>jm33-m0/emp3r0r</code>'s <code>tun</code> package documentation at <a href="https://pkg.go.dev/github.com/jm33-m0/emp3r0r/core/lib/tun" rel="noopener noreferrer">https://pkg.go.dev/github.com/jm33-m0/emp3r0r/core/lib/tun</a>.</p>
+
+        <p><strong>Abnormal AI, "Blacksite: New AiTM Phishing Kit Evades URL Scanners via Cloaked.gg,"</strong> published June 25, 2026. <a href="https://abnormal.ai/blog/blacksite-aitm-phishing-kit-cloaked-gg" rel="noopener noreferrer">https://abnormal.ai/blog/blacksite-aitm-phishing-kit-cloaked-gg</a>.</p>
+
+        <p><strong>ThreatCluster, "New 'Blacksite' phishing kit bundles AiTM with scanner evasion,"</strong> by Laura French, published June 25, 2026. <a href="https://threatcluster.io/article/new-blacksite-phishing-kit-bundles-aitm-with-scann-55cc5266" rel="noopener noreferrer">https://threatcluster.io/article/new-blacksite-phishing-kit-bundles-aitm-with-scann-55cc5266</a>.</p>
+
+        <p><strong>OSTI, "Internet scan data" document,</strong> <a href="https://www.osti.gov/servlets/purl/2530825" rel="noopener noreferrer">https://www.osti.gov/servlets/purl/2530825</a>. The section on L7 Evilginx MitM states that Evilginx is written in Go and produces predictable client-side TLS fingerprints that are typically distinguishable from mainstream browser profiles.</p>
+
+        <p><strong>Flare, "Phishing Kits: An Interactive Deep Dive,"</strong> published December 15, 2025. <a href="https://flare.io/learn/resources/blog/phishing-kits-an-interactive-deepdive" rel="noopener noreferrer">https://flare.io/learn/resources/blog/phishing-kits-an-interactive-deepdive</a>. Describes Evilginx as a man-in-the-middle proxy that terminates the victim's TLS session and establishes a new connection to the legitimate target.</p>
+
+        <p><strong>Evilginx Pro documentation, BotGuard,</strong> <a href="https://help.evilginx.com/pro/whats-new" rel="noopener noreferrer">https://help.evilginx.com/pro/whats-new</a> (BotGuard section). The commercial Evilginx Pro 4.0.0 documents JA4-based filtering alongside browser and User-Agent checks. The open-source Evilginx 3.0.0 changelog does not list this feature.</p>
+
+        <p><strong>p4x007/Evilginx-pro-v6 setup guide,</strong> <a href="https://github.com/p4x007/Evilginx-pro-v6" rel="noopener noreferrer">https://github.com/p4x007/Evilginx-pro-v6</a>. Community guidance on placing Evilginx behind a proxy for JA3/JA3S evasion and references to <code>uTLS</code> for JA4 evasion.</p>
+
+        <p><a href="./">&larr; back to home</a></p>
+
+      </section>
+    </div>
+  </body>
+</html>
