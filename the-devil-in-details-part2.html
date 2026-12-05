@@ -16,13 +16,13 @@
 
     <!-- end custom head snippets -->
 
-    <title>JA3, JA4, and TLS Fingerprinting: What Nobody Bothered to Explain to Me</title>
+    <title>JA3, JA4, and TLS Fingerprinting: what nobody bothered to explain to me</title>
     <meta name="generator" content="Jekyll v4.4.1" />
-    <meta property="og:title" content="JA3, JA4, and TLS Fingerprinting: What Nobody Bothered to Explain to Me" />
+    <meta property="og:title" content="JA3, JA4, and TLS Fingerprinting: what nobody bothered to explain to me" />
     <meta property="og:locale" content="en_US" />
     <meta name="description" content="A technical deep dive into JA3, JA4, and TLS fingerprinting: how TLS negotiations work, what a ClientHello actually contains, why different libraries look different, and how fingerprinting evolved from JA3 to JA4 to the JA4+ family." />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="JA3, JA4, and TLS Fingerprinting: What Nobody Bothered to Explain to Me" />
+    <meta name="twitter:title" content="JA3, JA4, and TLS Fingerprinting: what nobody bothered to explain to me" />
 
     <style>
       #main_content p {
@@ -68,11 +68,11 @@
     <div class="container">
       <section id="main_content">
 
-        <h1 id="ja3-ja4-tls-fingerprinting">The Devil in the Details: JA3, JA4, and TLS Fingerprinting - Part 2</h1>
+        <h1 id="ja3-ja4-tls-fingerprinting">The Devil in the Details: JA3, JA4, and TLS fingerprinting</h1>
 
         <p>When I first ran into TLS fingerprinting, I was working at an offensive security consultancy, and the way we operated on that front simply didn't work. The details under the hood were never taught. If you asked about something like JA3, you got a shrug and a link to a blog post from 2019, and the unwritten rule was "figure it out yourself, be self-taught." I want to be direct about this, because I've heard that argument repeated so many times it has started to sound like wisdom: it is not. It's the stupidest, most selfish thing anyone can say to a colleague with a question. It's stupid because it assumes everyone learns the same way, at the same pace, with the same free time, and it's selfish because it lets the person saying it feel like a self-made expert while contributing absolutely nothing to the person standing in front of them. "Be self-taught" is not a standard. It's an excuse for not doing the work of teaching. It's what people say when they don't want to be bothered, dressed up as a virtue. And it has consequences. I learned by getting it wrong, in public, with nobody around to catch it. No reviewer, no senior engineer, no internal documentation to check against. I was wrong about JA4, wrong about Nginx variables, wrong about what a reverse proxy actually changes, and the only feedback loop was re-reading my own writing months later and realizing how much of it was off. Nobody explained why our phishing infrastructure kept getting flagged within hours while the same setup from other teams seemed to survive for weeks. I figured it out alone, on my own time, mostly by reading packet captures and breaking things. That's not a badge of honor. That's a failure of the environment I was in. So this is the version that incorporates everything I had to learn the hard way, and if your current employer treats this stuff as "the blue team's problem," or assumes everyone will just pick it up on their own because that's what they expect from a red teamer, you're in the same boat I was, and this is for you.</p>
 
-        <h2 id="before-fingerprinting-understanding-the-tls-handshake">Before Fingerprinting: Understanding the TLS Handshake</h2>
+        <h2 id="before-fingerprinting-understanding-the-tls-handshake">Before fingerprinting: understanding the TLS Handshake</h2>
 
         <p>Before getting into JA3, JA4, or any other TLS fingerprinting technique, it is worth understanding what actually happens when a client establishes a secure connection to a server. Otherwise, terms like <em>ClientHello</em>, <em>ServerHello</em>, <em>cipher suite</em>, and <em>TLS extension</em> become little more than names in a list. They are not arbitrary fields, though. Each one represents a decision or a capability exchanged during the connection process, and understanding that exchange is essential to understanding why TLS fingerprinting works.</p>
 
@@ -322,7 +322,7 @@ server {
     }
 }</code></pre>
 
-        <p>The hashes are illustrative. There is a second architectural problem worth naming for anyone reasoning about detection: if a CDN sits in front of the server, the origin Nginx does not automatically receive the original ClientHello, because the CDN terminates TLS at the edge. The origin sees a different connection, and any client-side fingerprint it computes is from the CDN's connection to the origin, not from the visitor's browser. Anything that depends on the client's fingerprint has to be decided at the edge or by forwarding trusted information from it.</p>
+        <p>The hashes are just illustratives. There is a second architectural problem worth naming for anyone reasoning about detection: if a CDN sits in front of the server, the origin Nginx does not automatically receive the original ClientHello, because the CDN terminates TLS at the edge. The origin sees a different connection, and any client-side fingerprint it computes is from the CDN's connection to the origin, not from the visitor's browser. Anything that depends on the client's fingerprint has to be decided at the edge or by forwarding trusted information from it.</p>
 
         <h2 id="evilginx-and-the-on-premises-phishing-problem">Evilginx and the on-premises phishing problem</h2>
 
