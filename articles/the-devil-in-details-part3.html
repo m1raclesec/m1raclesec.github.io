@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<link href="/assets/css/style.css?v=" rel="stylesheet"/>
+<meta content="#151515" name="theme-color"/>
+<meta content="#151515" name="msapplication-navbutton-color"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<title>From Reconnaissance to Operational Preparation - M1racle</title>
+<meta content="Jekyll v4.4.1" name="generator"/>
+<meta content="From Reconnaissance to Operational Preparation" property="og:title"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="An intelligence-driven approach to reconnaissance, organizational context, and authorized social engineering assessments." name="description"/>
+<meta content="summary" name="twitter:card"/>
+<meta content="From Reconnaissance to Operational Preparation" name="twitter:title"/>
+<style>
+      #main_content p { text-align: justify; text-justify: inter-word; }
+      #main_content pre {
+        overflow-x: auto; padding: 1rem 1.15rem; margin: 1.25rem 0 1.5rem;
+        border: 1px solid rgba(127,127,127,.28); border-radius: 6px;
+        background: #111; color: #e8e8e8; line-height: 1.55; font-size: .9rem;
+      }
+      #main_content pre code {
+        white-space: pre; font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+      }
+      #main_content code:not(pre code) {
+        padding: .12rem .32rem; border-radius: 3px;
+        background: rgba(127,127,127,.16);
+        font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: .92em;
+      }
+      #main_content h2, #main_content h3 { scroll-margin-top: 1.5rem; }
+      .screenshot-placeholder { margin: 1.5rem 0 2rem; }
+      .screenshot-placeholder__frame {
+        min-height: 220px; border: 2px dashed #888; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(127,127,127,.06); color: #888;
+        letter-spacing: .08em; font-size: .8rem; font-weight: 600;
+      }
+      .screenshot-placeholder figcaption {
+        margin-top: .55rem; color: #888; font-size: .85rem; text-align: center;
+      }
+      @media (max-width: 640px) {
+        .screenshot-placeholder__frame { min-height: 160px; }
+        #main_content pre { font-size: .82rem; }
+      }
+    
+/* Centered, preserved flow diagrams */
+#main_content pre.diagram-block {
+  /* Keep the diagram itself at its natural width and center it in the article. */
+  display: block !important;
+  box-sizing: border-box;
+  width: max-content !important;
+  max-width: 100%;
+  margin: 1.75rem auto !important;
+  padding: 1.15rem 1.5rem;
+  overflow-x: auto;
+  text-align: center !important;
+  white-space: pre;
+  line-height: 1.65;
+  border: 1px solid var(--border-color, #333);
+  border-radius: 8px;
+  background: var(--code-background, rgba(127,127,127,.08));
+}
+#main_content pre.diagram-block code {
+  display: inline-block;
+  min-width: max-content;
+  text-align: center !important;
+  white-space: pre;
+}
+</style>
+</head>
+<body>
+<header>
+<div class="container">
+<a href="/" id="a-title"><h1>M1racle</h1></a>
+<h2>The Hacker files</h2>
+</div>
+</header>
+<div class="container">
+<section id="main_content">
+<h1 id="from-reconnaissance-to-operational-preparation">The Devil in the details: reconnaissance and information gathering</h1>
+<p>Reconnaissance is the point at which a social engineering engagement stops being an abstract exercise and begins to acquire an operational structure. Up to this point, the assessment team has established its objectives, rules of engagement, and general understanding of operational security. The next task is to transform that understanding into intelligence that can support concrete decisions. This is considerably more demanding than simply searching for employee names or registering infrastructure. The operator needs to understand the organization as an interconnected environment in which people, technologies, business processes, suppliers, communication channels, and established expectations of trust influence one another.</p>
+<p>In my methodology, reconnaissance is therefore divided conceptually into several layers, although these layers are not necessarily executed as isolated phases. Organizational intelligence provides the business context. Identity intelligence establishes who participates in relevant processes. Infrastructure intelligence reveals the technical environment surrounding those identities and processes. Relationship intelligence maps external entities and communication patterns. Finally, correlation transforms these observations into hypotheses that can be evaluated during the assessment. The important point is that none of these layers should be considered independently. The value comes from the relationships between them.</p>
+<p>The first layer is organizational reconnaissance. Before attempting to identify individual employees, I want to understand the organization itself. The corporate website is usually one of the first sources because it establishes the company's business model, organizational terminology, locations, subsidiaries, products, leadership structure, and publicly communicated relationships. Although this information is often considered basic OSINT, it provides the vocabulary required for everything that follows. An organization may refer to a particular department as "People Operations" rather than "Human Resources," for example, or may distinguish between several business units that perform similar functions. These details matter because realistic intelligence analysis depends on understanding the organization's own language rather than imposing an external interpretation upon it.</p>
+<p>Corporate websites should therefore be treated as a source of organizational terminology and structure rather than simply as a source of employee names. The careers section can be particularly valuable because job descriptions frequently disclose information about internal technologies, business processes, cloud platforms, development environments, security responsibilities, and organizational structure. Recruitment material is not necessarily an accurate representation of the entire production environment, but it provides useful hypotheses. If multiple job descriptions independently reference the same platform or technology, confidence in its relevance increases. If the technology appears only once, it should be treated as a lower-confidence observation requiring additional validation.</p>
+<p>This distinction between observation and confirmation is fundamental to reconnaissance. Public intelligence is rarely complete, and almost every source contains some degree of uncertainty. A job advertisement may remain online after a technology has been replaced. An employee may retain an outdated professional profile. A company may announce a partnership that is no longer operational. Treating every piece of OSINT as fact creates false confidence. Instead, information should be evaluated according to its source, recency, corroboration, and relevance to the assessment.</p>
+<p>This is where structured note-taking becomes more important than the specific OSINT platform being used. Whether the operator is working manually, using a graph-based platform such as Maltego, or collecting information through a framework such as SpiderFoot, the underlying methodology should remain the same. Each observation should have a source, a timestamp or indication of recency where possible, a confidence level, and an explanation of why it matters. The tool accelerates collection and correlation; it does not replace analytical judgment.</p>
+<h2>Manual social network reconnaissance</h2>
+<div style="text-align: center;">
+  <img src="https://res.cloudinary.com/phgmiqjw/image/upload/v1797036266/devops_job_example_en.png" alt="DevOps job listing example" width="700" style="max-width: 100%; height: auto;">
+</div>
+<p>Another aspect I pay attention to during manual reconnaissance is the visual content employees share publicly. Photographs are often overlooked as a source of organizational intelligence, but they can reveal details that would otherwise require additional research. A picture taken inside an office, for example, may incidentally show a workstation, corporate applications, software interfaces, operating system elements, internal equipment, or even information displayed on a nearby screen. When these details are visible, they can help establish a better understanding of the organization's working environment and provide additional context for observations collected through other sources. Of course, I treat these details as preliminary indicators rather than definitive evidence, since a photograph may be outdated or show equipment that is not representative of the wider environment.</p>
+<p>I also pay attention to the possibility of corporate identification documents appearing in publicly shared photographs. An employee badge, for instance, may expose information about the organization's identification practices, branding, or access-control procedures. This is particularly relevant when the engagement includes an explicitly authorized physical security component, where the organization may want to evaluate risks associated with impersonation, unauthorized visitor access, or tailgating. Such observations should be documented carefully, without reproducing badge details, access credentials, or personal identifiers in assessment material. The objective is to identify and report potential exposure, not to reuse an employee's identity or credentials.</p>
+<p>Professional qualifications are another useful source of organizational context. Publicly listed degrees, certifications, training programs, and professional memberships can help establish an employee's technical background, areas of responsibility, and familiarity with particular technologies. They may also provide additional context when correlating professional information across public sources.</p>
+<h3>Email conventions and validation</h3>
+<div style="text-align: center;">
+  <img src="https://res.cloudinary.com/phgmiqjw/image/upload/v1797036331/5c9bf78f-8199-4754-a2a8-4bbc6a0c02c8.png" alt="Prospecting tools and generators used during reconnaissance" width="700" style="max-width: 100%; height: auto;">
+</div><center><figcaption>
+  Illustrative CRM interface populated with synthetic company and contact data. No real individuals or organizations are represented.
+</figcaption></center>
+<p>Public professional profiles may help establish how an organization represents employee identities, while the company's published contact information and domain records can provide context about its email conventions. Lead-prospecting and email-verification services may be useful in an authorized engagement to validate business contact details that are already within the approved scope. Browser extensions such as <a href="https://chromewebstore.google.com/detail/creepedin/mbhiifkhankomdcldcacejbciinblejh">CreepedIn</a> are also examples of tools that practitioners may encounter when reviewing publicly visible LinkedIn information or assessing possible corporate email formats.</p>
+<p>The output of these services should be treated as unverified leads, not as proof that an address exists, belongs to a particular employee, or is approved for use in a campaign. Validate findings against reliable sources and the engagement's authorized contact list. Do not use extensions, scripts, or third-party services to bypass platform restrictions, harvest profiles at scale, or collect contact details outside the agreed scope.</p>
+<h3>Public telephone information and voice simulations</h3>
+<p>Telephone information may also appear in public company directories, official contact pages, business registries, or other sources. In Brazil, for example, a CNPJ lookup can sometimes help establish whether an individual has a formal business relationship with a target organization, particularly when the company frequently hires contractors under the PJ model. This can provide useful context about employment arrangements and professional affiliations, although it should not be treated as proof of an individual's current role or contact details.</p>
+<p>Commercial data brokers and business intelligence providers, such as Credilink and Work Consultoria, as well as services operating in other countries, may aggregate information from multiple sources. Their databases can contain outdated, inaccurate, or highly sensitive personal information. The fact that such information is commercially available does not automatically make its collection or use appropriate. During an authorized assessment, personal data should only be accessed when there is a documented purpose, an applicable legal basis, and explicit approval within the engagement's scope. Residential addresses, private telephone numbers, and personal email accounts should not be collected merely to make a social engineering scenario more convincing.</p>
+<p>For a voice-based scenario, define the permitted caller identity, test window, participant population, escalation path, recording policy, and stop conditions in advance. A simulated support interaction, for example, should be evaluated against the agreed objectives without requesting real passwords, MFA codes, payment details, or other secrets. Any call recording or collection of personal data must follow applicable legal requirements and the client's approved handling procedures.</p>
+<h3>Choosing an assessment population</h3>
+<p>One of the most important parts of reconnaissance is deciding which population is actually relevant to the assessment objective. This should not be reduced to selecting the people who appear easiest to deceive. Start with the business process being evaluated, identify which roles legitimately participate in it, and define a representative population with the client. The pretext, communication channel, and expected action must make sense for that process and for the recipient's actual responsibilities.</p>
+<p>Tenure can be recorded as contextual information when it is relevant to the study, but it is not a reliable measure of an individual's susceptibility. New employees may still be familiar with security procedures, while long-serving employees can also make mistakes under workload, ambiguity, or time pressure. Avoid treating seniority, job title, or publicly visible activity as a proxy for trustworthiness or awareness. A phishing simulation is affected by many variables, including timing, workload, message context, technical controls, and chance; a single interaction cannot establish that a person is careless or that a department is secure.</p>
+<p>Before the exercise begins, review the proposed population and scenario with the client. Confirm that the selected roles are within scope, that the scenario tests the stated control or behavior, and that safeguards exist for sensitive functions and individuals. The goal is a defensible assessment, not the largest possible recipient list or the highest possible click rate.</p>
+<p>Manual reconnaissance is therefore not an inferior alternative to automation. It is a way to add context that automated collection often misses. Search engines, public professional profiles, company publications, and carefully validated business contact information can help build an organizational picture, provided every observation is sourced, dated, scoped, and interpreted cautiously.</p>
+<h2>Building the external identity map</h2>
+<p>After establishing the organizational structure, the next layer is identity intelligence. This involves determining which publicly observable identities are associated with the organization and, more importantly, how those identities relate to its business functions.</p>
+<p>Professional networking platforms, corporate biographies, conference appearances, technical publications, recruitment material, public repositories, press releases, and organizational announcements can all contribute to this map. Search engines remain useful because they provide the broadest mechanism for discovering information distributed across different sources. Specialized OSINT tools can then help aggregate or correlate those observations.</p>
+<p>Tools such as theHarvester are useful in this stage because their primary value is aggregation. Rather than manually checking multiple public sources for every observation, an operator can use them to collect publicly exposed identifiers such as domains, email-address patterns, hostnames, and related information. The important methodological point, however, is that the output should be considered a collection of leads rather than verified intelligence.</p>
+<pre><code class="language-text">theHarvester -d example.com -b all
+</code></pre>
+<p>Subfinder and similar passive enumeration tools occupy a different position in the reconnaissance process. Their primary purpose is to expand the externally observable namespace of an organization by identifying subdomains and related hostnames through passive sources. This makes Subfinder particularly useful during the initial infrastructure-mapping stage, where the objective is not yet to determine whether a discovered host is interesting, but to establish the breadth of the organization's publicly observable domain space.</p>
+<p>In an authorized assessment, this distinction is important because a subdomain discovered through passive intelligence should initially be treated as an observation rather than as a confirmed live asset.</p>
+<p>A simple Subfinder query can therefore serve as the first stage of the workflow:</p>
+<pre><code class="language-text">subfinder -d example.com -silent
+</code></pre>
+<p>The resulting list should not immediately be interpreted as the organization's complete attack surface. Passive enumeration sources have different coverage, collection methods, and levels of freshness. Some results may correspond to active infrastructure, while others may represent legacy systems, third-party services, development environments, or historical records. Subfinder also supports multiple passive sources, and configuring additional providers can improve the breadth of the resulting dataset.</p>
+<p>For that reason, I treat the output of Subfinder as an input dataset for subsequent validation rather than as the final result of reconnaissance.</p>
+<p>The next question is whether the discovered hostnames actually expose web services. This is where HTTPX becomes useful. Instead of manually opening every discovered hostname in a browser, HTTPX can process the enumeration results and determine which hosts respond over HTTP or HTTPS while collecting contextual information such as status codes, titles, server information, technologies, IP addresses, CNAMEs, and other HTTP-level characteristics.</p>
+<p>A simple pipeline demonstrates this relationship:</p>
+<pre><code class="language-text">subfinder -d example.com -silent | httpx -silent
+</code></pre>
+<p>This changes the meaning of the dataset. Subfinder answers, in broad terms, <em>"what hostnames can I discover?"</em> HTTPX begins answering <em>"which of these hosts actually expose web services, and what can I learn about those services?"</em></p>
+<p>The distinction is important because a hostname alone does not establish that a usable web service exists behind it.</p>
+<p>For a more useful reconnaissance dataset, HTTPX can also collect selected metadata during validation:</p>
+<pre><code class="language-text">subfinder -d example.com -silent | \
+httpx -silent -sc -title -server -tech-detect -ip -cname
+</code></pre>
+<p>The purpose of this stage is not simply to find HTTP 200 responses. A redirect, authentication portal, CDN, reverse proxy, API endpoint, or other HTTP response may be equally relevant to understanding the organization's infrastructure. Status code, page title, server information, detected technologies, resolved IP address, and CNAME relationships can help establish what kind of service exists behind a discovered hostname.</p>
+<p>HTTPX provides probes for many of these attributes, including status code, title, web server, technology detection, IP, CNAME, ASN, CDN, and response characteristics.</p>
+<p>Once the responsive web services have been identified, I also find it useful to build a visual index of them. A hostname and an HTTP status code provide only part of the picture; a screenshot can quickly show whether a service appears to be a corporate portal, a remote-access gateway, a webmail interface, a customer application, a vendor platform, or an authentication page. This is where a tool such as <code>gowitness</code> becomes useful. It automates browser-based screenshots of URLs supplied through a file, making it easier to review a large set of in-scope web services without opening each one manually.</p>
+<p>For example, after saving the HTTPX results as a list of URLs in <code>web_targets.txt</code>, I can use the following command with a current gowitness v3 installation:</p>
+<pre><code class="language-text">gowitness scan file -f web_targets.txt --screenshot-path ./screenshots --write-db --write-jsonl
+</code></pre>
+<p>The resulting screenshots can be reviewed to identify pages that appear to handle authentication, such as employee portals, VPN access pages, SSO entry points, or cloud productivity sign-in portals. This visual inventory may help the assessment team understand which identity services employees are likely to encounter and which platforms are relevant to a previously defined scenario. It can also reveal shared branding or common service providers across different subdomains. A screenshot alone, however, does not establish that a page is legitimate, current, or used by employees; redirects, third-party hosting, test environments, and legacy systems must be considered before drawing conclusions.</p>
+<p>In a social engineering engagement, this step should remain an observation and documentation activity. The objective is to map and understand the authentication surfaces that are already within the approved scope, not to test passwords, submit real credentials, imitate a live login service, or capture authentication material. If a later exercise requires an authentication-related simulation, its design, test identities, telemetry, and prohibited actions must be explicitly defined in the Rules of Engagement. The screenshot index is simply another source of context for deciding whether a proposed scenario is relevant and how its results can be measured safely.</p>
+
+<p><code>Aquatone</code> offers a similar visual reconnaissance workflow and is worth including alongside gowitness. It accepts hostnames, domains, IP addresses, or URLs through standard input, checks the common web ports when it receives hostnames, and generates screenshots together with an HTML report that groups pages by visual similarity. This makes it useful when the goal is to review a broad set of externally exposed web services and quickly spot recurring login interfaces, remote-access portals, webmail platforms, and other identity-related entry points.</p>
+<p>If the list already contains responsive URLs collected with HTTPX, it can be passed directly to Aquatone:</p>
+<pre><code class="language-text">cat web_targets.txt | aquatone -out ./aquatone/example.com
+</code></pre>
+<p>Alternatively, when working from a list of discovered hostnames, Aquatone can perform its own checks against the common web ports before generating the report:</p>
+<pre><code class="language-text">cat subdomains.txt | aquatone -ports 80,443,8000,8080,8443 -out ./aquatone/example.com
+</code></pre>
+<p>The output directory includes an HTML report, screenshots, response headers, and a list of responsive URLs. Reviewing the report can help distinguish an employee-facing SSO page from a customer portal, a vendor login, a legacy application, or a generic hosting page. Those distinctions matter when building an external identity map: a login page may indicate a service employees recognize, but it may also belong to a third party, a retired system, or an application unrelated to the assessment population. The visual result is therefore a lead to validate against organizational sources, not proof of ownership or internal use.</p>
+<p>Aquatone's original <a href="https://github.com/michenriksen/aquatone" target="_blank" rel="noopener noreferrer">michenriksen/aquatone repository</a> was archived in January 2023, so practitioners should check the maintenance status and provenance of whichever build they choose to install. The commands above reflect the original tool's documented interface; forks may introduce different options. As with gowitness, use it only against assets covered by the engagement scope. The purpose here is to document and classify exposed web interfaces so that any later social engineering scenario is based on verified organizational context, not to submit credentials, test authentication, or collect secrets.
+<p>Once the web-facing portion of the discovered namespace has been characterized, the reconnaissance can be extended to network-level exposure. This is where Naabu becomes useful. While HTTPX is primarily concerned with application-layer services, Naabu provides port discovery and can process lists of hosts or domains, resolving them and identifying exposed TCP services.</p>
+<p>Its automatic IP deduplication is particularly useful when multiple hostnames resolve to the same infrastructure, since the same IP does not need to be treated as a completely independent asset for every hostname.</p>
+<p>The resulting workflow can therefore be represented as:</p>
+<pre><code class="language-text">subfinder -d example.com -silent | httpx -silent
+</code></pre>
+<p>followed by the appropriate authorized port-validation stage with Naabu:</p>
+<pre><code class="language-text">subfinder -d example.com -silent | naabu -silent
+</code></pre>
+<p>The important methodological point is that these tools answer different questions and should not be treated as interchangeable scanners. Subfinder expands the namespace through passive discovery. HTTPX validates and characterizes web exposure. Naabu adds visibility into network-level port exposure.</p>
+<p>Together, they transform an initially unstructured collection of hostnames into a progressively richer infrastructure dataset.</p>
+<p>This also illustrates why reconnaissance should be iterative rather than linear. A hostname discovered through Subfinder may resolve to an IP that is shared with other services. HTTPX may reveal a CNAME pointing toward an external provider. That provider may explain why a particular hostname exists in the first place. Naabu may then reveal that the same infrastructure exposes services that were not apparent from the HTTP layer.</p>
+<p>Each observation can therefore generate a new question, and each new question can lead back into the reconnaissance process.</p>
+<p>The final dataset should consequently preserve the relationship between the original observation and the subsequent validation rather than simply storing a flat list of discovered domains. For example, a single record might conceptually evolve from:</p>
+<pre class="diagram-block"><code>Hostname discovered
+↓
+DNS resolution
+↓
+HTTP/HTTPS validation
+↓
+Web metadata
+↓
+IP / CNAME relationship
+↓
+Network exposure
+↓
+Organizational context</code></pre>
+<p>At this stage, the operator is no longer simply collecting subdomains. The objective is to determine which observations correspond to meaningful components of the organization's externally visible infrastructure and how those components relate to the broader organizational model established during reconnaissance.</p>
+<h3>Correlating passive infrastructure sources</h3>
+<p>Amass provides a broader perspective by correlating different forms of domain and infrastructure intelligence. Its value is not simply the number of subdomains it discovers, but the relationships it can establish between domains, DNS records, IP addresses, certificates, and other publicly observable infrastructure.</p>
+<p>This becomes particularly useful when dealing with larger organizations that may operate multiple domains across subsidiaries, acquisitions, regional operations, or different business units.</p>
+<p>For the initial reconnaissance phase, I use Amass in passive mode to expand the dataset without directly interacting with the target infrastructure:</p>
+<pre><code class="language-text">amass enum --passive -d example.com -o example.com.subs
+</code></pre>
+<p>The results can then be compared with those obtained through Subfinder, Certificate Transparency, DNS records, and other passive sources. This allows the operator to identify overlaps and discrepancies between different sources instead of relying on a single enumeration tool.</p>
+<p>SecurityTrails provides another useful source of passive infrastructure intelligence, particularly when historical DNS information is relevant. While tools such as Subfinder and Amass can aggregate observations from multiple passive sources, SecurityTrails can provide additional context around DNS history, associated hostnames, IP addresses, name servers, and other infrastructure relationships.</p>
+<p>This historical perspective can be particularly useful when investigating organizations with long-lived or frequently changing infrastructure. A hostname that is no longer present in the current DNS configuration may still appear in historical records, while previous DNS relationships can reveal infrastructure providers or hosting environments that are no longer immediately visible.</p>
+<p>For example, SecurityTrails can be used to investigate the DNS history associated with a domain and identify previously observed relationships:</p>
+<pre><code class="language-text">curl -s "https\://api.securitytrails.com/v1/history/example.com/dns/a" \
+-H "APIKEY: YOUR_API_KEY"
+</code></pre>
+<p>The SecurityTrails API can also be queried for subdomains associated with a domain:</p>
+<pre><code class="language-text">curl -s "https\://api.securitytrails.com/v1/domain/example.com/subdomains" \
+-H "APIKEY: YOUR_API_KEY"
+</code></pre>
+<p>In practice, I would not treat SecurityTrails as a replacement for Subfinder or Amass. Its value comes from adding another source to the reconnaissance dataset and, particularly, from providing historical context that may not be visible through a current DNS query.</p>
+<p>This becomes useful when comparing current and historical observations. For example, if a hostname appears in SecurityTrails but is absent from the organization's current DNS records, it may represent a retired service, a migrated system, or infrastructure that has changed ownership or hosting providers. Similarly, historical IP associations can help explain how a particular service evolved over time.</p>
+<p>This also reinforces an important principle of reconnaissance: <strong>tool overlap is useful</strong>.</p>
+<p>A useful example of how this can be organized into a repeatable collection process. One idea, just like in this <a href="https://dhiyaneshgeek.github.io/bug/bounty/2020/02/06/recon-with-me/">blog</a>, is to combine several passive sources rather than depend on a single enumeration service. In a social engineering assessment, this is valuable because the external identity map should include more than employee names and email conventions. It should also describe the public-facing services, identity platforms, business applications, and third-party relationships that shape how employees communicate and authenticate.</p>
+<p>Depending on the organization's scope and the services available to the assessor, sources such as Certificate Transparency logs, SecurityTrails, Censys, Shodan, VirusTotal, and other passive DNS or asset-intelligence platforms can reveal additional hostnames and infrastructure relationships. Their coverage and access conditions vary, and some require API credentials or impose query limits. I therefore treat them as complementary sources, not as authoritative inventories.</p>
+<p>For this reason, I keep the raw outputs from individual sources and maintain a separate consolidated list. Deduplication makes it easier to identify genuinely new observations during later collection rounds without losing the provenance of the original finding. A utility such as <code>anew</code> can append only entries that are not already present in a reference file:</p>
+<pre><code class="language-text">subfinder -d example.com -silent | anew discovered_subdomains.txt
+</code></pre>
+<p>This is especially useful when reconnaissance is performed over several days or revisited during a longer engagement. Newly observed hostnames can be reviewed separately, while previously collected results remain available for comparison. I would avoid turning this into an unrestricted, continuous scan: collection frequency, sources, and any active validation should remain consistent with the Rules of Engagement, the agreed time window, and the client's expectations. The purpose of automation is to reduce repetitive work and highlight changes, not to create unnecessary traffic or collect data indefinitely.</p>
+<p>If one source identifies a hostname, another identifies the same hostname through certificate information, and DNS records independently support the observation, confidence in the finding increases. Conversely, when two sources disagree, the discrepancy becomes intelligence in itself. The difference may indicate outdated data, a recent infrastructure change, a legacy environment, or simply different collection methodologies.</p>
+<p>For this reason, I treat passive reconnaissance as a process of triangulation rather than a search for a single authoritative source. Subfinder may provide an initial hostname, Amass may establish relationships with other infrastructure, SecurityTrails may provide historical context, and Certificate Transparency may independently support the same observation. Each source contributes a different piece of information to the final model.</p>
+<h3>Active Enumeration</h3>
+<p>Only after the passive dataset has been sufficiently developed does active enumeration become relevant. When the rules of engagement permit it, Amass can be used to further enrich and validate the infrastructure map:</p>
+<pre><code class="language-text">amass enum -src -ip -brute -min-for-recursive 2 -d example.com -o example.com.subs
+</code></pre>
+<p>At this stage, the objective is no longer limited to collecting publicly indexed information. The operator is actively expanding and validating the organization's externally observable infrastructure. The resulting hosts can then be passed to subsequent validation stages, such as HTTPX for HTTP/HTTPS identification and Naabu for authorized port discovery.</p>
+<p>The important distinction is therefore simple: passive Amass helps expand the intelligence dataset, while active enumeration provides additional validation and discovery. Both contribute to the same objective: building an accurate model of the organization's external infrastructure rather than merely collecting a list of subdomains.</p>
+<p>These tools demonstrate an important principle of reconnaissance: the goal is not to identify as much infrastructure as possible, but to build a reliable understanding of what that infrastructure represents.</p>
+<p>The quality of the final assessment therefore depends less on the number of hosts discovered and more on the operator's ability to correlate observations, validate their relevance, distinguish current infrastructure from historical data, and connect technical findings back to the organizational context established during the earlier stages of reconnaissance.</p>
+<h2>Understanding email and identity conventions</h2>
+<p>Once organizational identities have been mapped, attention can turn toward the communication structures that support them. Email addresses are particularly valuable because they reveal how an organization represents its identity externally. Common patterns may associate employee names with corporate domains, regional domains, subsidiary domains, or specific business units.</p>
+<p>The purpose of identifying these patterns during an authorized assessment is not to build an indiscriminate database of potential recipients. Instead, the objective is to understand how corporate identity is represented and whether inconsistencies exist across the organization's different namespaces.</p>
+<p>For example, an organization may use one domain for employees and another for customer-facing services. A subsidiary may maintain a separate namespace despite belonging to the same corporate group, while an acquired company may continue operating under a legacy domain. These differences can become relevant when evaluating identity governance and how effectively an organization distinguishes between internal, subsidiary, partner, and external identities.</p>
+<p>As part of this process, I also looked at the organization's publicly available email authentication records. Rather than simply checking whether SPF, DKIM, or DMARC were present, I wanted to understand what these configurations actually revealed about the organization's email infrastructure.</p>
+<p>For SPF, I used basic DNS reconnaissance tools such as dig, nslookup and host to retrieve and examine the TXT records associated with the domain. For example:</p>
+<pre><code class="language-text">dig TXT example.com
+</code></pre>
+<p>or:</p>
+<pre><code class="language-text">nslookup -type=TXT example.com
+</code></pre>
+<p>and:</p>
+<pre><code class="language-text">host -t TXT example.com
+</code></pre>
+<p>I then reviewed the SPF record to understand which systems or services were authorized to send email on behalf of the domain. This can provide useful context about the organization's email ecosystem, particularly when the record references external providers or multiple sending infrastructures.</p>
+<p>For example, an SPF record may contain mechanisms such as:</p>
+<pre><code class="language-text">v=spf1 include:\_spf.example-provider.com include:mail.example.com -all
+</code></pre>
+<p>The important part of this analysis was not simply identifying the presence of an SPF record, but understanding what it represented. The different include mechanisms, IP ranges, and the final policy (<code>-all</code>, <code>~all</code>, <code>?all</code>, or <code>+all</code>) can provide insight into how the organization has structured its authorized email senders.</p>
+<p>I also examined DKIM and DMARC where the necessary public records were available. DMARC records can typically be queried through the <code>_dmarc</code> subdomain:</p>
+<pre><code class="language-text">dig TXT \_dmarc.example.com
+</code></pre>
+<p>while DKIM requires knowing the relevant selector:</p>
+<pre><code class="language-text">dig TXT selector.\_domainkey.example.com
+</code></pre>
+<p>In practice, discovering the correct DKIM selector is not always straightforward, which itself is an interesting distinction between the different email authentication mechanisms.</p>
+<p>These checks helped me understand the organization's email identity controls from an external perspective. However, email authentication is only one part of the picture. SPF, DKIM, and DMARC operate alongside other layers of email security, including spam filtering, reputation systems, content analysis, attachment inspection, and other controls designed to identify and prevent suspicious messages from reaching users.</p>
+<p>This is particularly relevant when looking at social engineering from an assessment perspective. A message may satisfy certain authentication requirements and still be identified as suspicious by the organization's email security infrastructure. Conversely, a strong authentication posture does not necessarily mean that every social engineering attempt will be detected.</p>
+<p>For this reason, I see email security as a broader defensive chain rather than a collection of isolated technologies. Understanding how these layers interact can provide valuable context when evaluating how an organization may respond to a simulated social engineering scenario.</p>
+<p>I will explore these email security mechanisms in greater depth in future parts of this series, including anti-spam technologies and the different layers that can influence whether a message is delivered, filtered, or flagged before reaching the user.</p>
+<p>For now, the objective is simply to establish the foundations and understand how email identity and security controls fit into the larger picture of social engineering assessments.</p>
+<h2>Domain and DNS intelligence</h2>
+<p>Infrastructure reconnaissance becomes increasingly important as the assessment progresses. Domain intelligence provides a bridge between organizational information and technical reality.</p>
+<p>RDAP and WHOIS-related services can provide registration information, registrar details, registration dates, and other metadata depending on the domain and registry. Much of this information is now privacy-protected or redacted, but even limited metadata can contribute to understanding the history and ownership context of a domain.</p>
+<p>For basic WHOIS enumeration, tools such as <code>whois</code> can be used directly:</p>
+<pre><code class="language-text">whois example.com
+</code></pre>
+<p>RDAP can also be queried through services such as the Regional Internet Registries or domain registries. For example:</p>
+<pre><code class="language-text">curl -s https\://rdap.org/domain/example.com
+</code></pre>
+<p>These queries can provide information that helps establish the registration and ownership context of the domain before moving deeper into the technical infrastructure.</p>
+<p>DNS enumeration provides a different perspective. Records such as A, AAAA, MX, NS, CNAME, TXT, and related entries can reveal how services are organized. MX records can identify mail infrastructure. NS records can reveal authoritative DNS providers. CNAME relationships can expose dependencies on external services. TXT records may contain information related to email authentication or third-party service verification.</p>
+<p>I used dig to query these records individually:</p>
+<pre><code class="language-text">dig A example.com
+dig AAAA example.com
+dig MX example.com
+dig NS example.com
+dig CNAME example.com
+dig TXT example.com
+</code></pre>
+<p>It is also possible to request several common record types in a single query:</p>
+<pre><code class="language-text">dig example.com ANY
+</code></pre>
+<p>However, the availability and usefulness of ANY responses can vary depending on the DNS provider, so querying specific record types is generally more reliable.</p>
+<p>The value comes from correlation.</p>
+<p>An MX record alone may tell us who handles mail.<br/>
+A CNAME may indicate a SaaS dependency.<br/>
+A TXT record may identify a cloud service.</p>
+<p>A collection of these records can begin to reveal the organization's technology ecosystem.</p>
+<p>For broader DNS enumeration, tools such as <code>dnsrecon</code> can automate the collection of different record types:</p>
+<pre><code class="language-text">dnsrecon -d example.com
+</code></pre>
+<p>Tools such as dnsx can also be useful when working with larger lists of domains or hostnames:</p>
+<pre><code class="language-text">dnsx -l domains.txt -a -aaaa -cname -mx -ns -txt
+</code></pre>
+<p>The important point is that these tools should assist the analysis rather than replace it. Automated enumeration can quickly produce a large amount of information, but each result still needs to be interpreted in its organizational context.</p>
+<p>Passive DNS databases can extend this historical perspective by showing how DNS relationships have changed over time. Historical records can be useful when an organization has migrated between providers, restructured domains, or retained legacy infrastructure. This is particularly relevant during reconnaissance because current DNS data represents only a snapshot of the environment.</p>
+<p>Certificate Transparency provides another important source of information. Publicly issued TLS certificates can reveal hostnames that may not be prominently advertised through the organization's website. Services such as crt.sh make this information accessible through certificate records.</p>
+<p>For example, certificate data can be queried directly:</p>
+<pre><code class="language-text">curl -s "https\://crt.sh/?q=%25.example.com&amp;output=json"
+</code></pre>
+<p>When the response is available as JSON, tools such as <code>jq</code> can be used to extract the certificate names:</p>
+<pre><code class="language-text">curl -s "https\://crt.sh/?q=%25.example.com&amp;output=json" | jq -r '.[].name_value' | sort -u
+</code></pre>
+<p>This can produce a list of hostnames associated with certificates issued for the domain. Tools capable of consuming certificate datasets can then incorporate those observations into broader infrastructure enumeration.</p>
+<p>Again, the objective is not to treat certificate-derived hostnames as automatically valid targets. They are intelligence. Some may correspond to production systems, others to development environments, staging infrastructure, abandoned services, or historical assets. Each observation therefore requires validation against scope and current organizational context.</p>
+<p>This distinction is critical because automated enumeration can produce an enormous amount of information. More data does not automatically mean better intelligence. In fact, uncontrolled collection can create analytical noise that makes meaningful relationships harder to identify.</p>
+<p>The purpose of reconnaissance is therefore not maximum discovery. It is <strong>relevant discovery</strong>.</p>
+<h2>Mapping Internet exposed infrastructure</h2>
+<p>Once the domain namespace is understood, the assessment can begin examining how that namespace maps onto the public Internet.</p>
+<p>Platforms such as Shodan and Censys are particularly useful here because they provide an external perspective on exposed services. Rather than asking only what the organization believes it operates, these platforms can help answer what is actually observable from the Internet.</p>
+<p>This distinction is valuable in security assessments.</p>
+<p>An organization may maintain internal asset inventories that accurately describe intended infrastructure while still having legacy systems, forgotten services, development environments, or externally accessible interfaces that are not represented consistently in internal documentation. Internet-wide scanning services provide an independent view of exposure.</p>
+<p>Both platforms also provide search filters that make this type of reconnaissance more precise. Instead of relying only on a company name, I can correlate information such as domain names, hostnames, certificates, IP addresses, and autonomous systems.</p>
+<p>For example, when working with an authorized assessment domain, Shodan can be queried using filters such as:</p>
+<pre><code class="language-text">hostname:example.com
+</code></pre>
+<p>or, when investigating a known network:</p>
+<pre><code class="language-text">net:203.0.113.0/24
+</code></pre>
+<p>Certificate information can also be useful for finding systems associated with a particular domain:</p>
+<pre><code class="language-text">ssl.cert.subject.cn:example.com
+</code></pre>
+<p>These searches can help identify relationships that are not immediately visible from the organization's primary website or DNS records.</p>
+<p>Censys provides a similar approach, with its own search syntax and certificate-oriented datasets. Searches can be used to correlate a domain with observed hosts and certificates, for example by looking for a specific DNS name or certificate attribute.</p>
+<p>The important part of this process is not simply collecting every result returned by these platforms. A query such as a domain or organization name can produce unrelated systems, third-party infrastructure, historical assets, or other organizations with similar naming. Each result therefore needs to be validated against the assessment scope.</p>
+<p>For a social engineering engagement, this information can contribute to understanding the technical environment surrounding the human target. An externally visible authentication portal, customer platform, remote-access service, or cloud application may explain communication patterns observed during organizational reconnaissance. Conversely, a system that appears in public infrastructure data but has no obvious relationship to the organization's current operations may represent an asset-management issue that should be reported separately.</p>
+<p>This is another reason why reconnaissance should not be reduced to "finding something to attack." The same intelligence may have value outside the immediate social engineering scenario.</p>
+<p>Network ownership is another useful dimension. ASN information, hosting-provider data, IP allocation, reverse DNS, and historical observations can help determine how infrastructure is distributed between corporate networks, cloud providers, content delivery networks, and third-party services.</p>
+<p>The objective is not to label an IP address as trustworthy or untrustworthy based on its provider. Large cloud providers host enormous numbers of unrelated systems. Instead, network intelligence helps establish context: where the service is hosted, which organization appears to control it, whether multiple assets share infrastructure, and whether the environment has changed over time.</p>
+<p>This context becomes particularly important when validating assessment infrastructure later. A professional team should understand how its own infrastructure will appear from the perspective of external intelligence systems before it is used in an engagement.</p>
+<p>The goal of these queries is therefore not to maximize the number of discovered systems. They are a way of testing hypotheses about the organization's external footprint and correlating different sources of intelligence into a more accurate picture of the environment.</p>
+<h2>Infrastructure reputation as an assessment variable</h2>
+<p>Something I consider during the preparation of an external assessment is the reputation of the infrastructure that will be used throughout the engagement. It is easy to focus on domain registration, DNS configuration, hosting, and email setup while overlooking how that infrastructure is already perceived by security products. Domains, URLs, and IP addresses are continuously evaluated by different security vendors, and their classification can directly influence how web filters, firewalls, email security gateways, and other protection mechanisms handle them.</p>
+<p>Before using a domain in an assessment, I like to check how it is categorized across different reputation and URL filtering services. The idea is to identify whether the domain has already been classified as malicious, phishing-related, suspicious, newly observed, or simply remains uncategorized. This is particularly relevant when working with a newly registered domain, since it may have little or no reputation history available. It is also worth remembering that a domain can be perfectly legitimate while still receiving an unfavorable classification due to its previous use, hosting environment, or information associated with its infrastructure.</p>
+<p>There are several services available online for this purpose. Some examples include <a href="https://urlfiltering.paloaltonetworks.com/" target="_blank" rel="noopener noreferrer">Palo Alto Networks Test A Site</a>, <a href="https://sitereview.bluecoat.com/#/" target="_blank" rel="noopener noreferrer">Broadcom/Symantec Site Review</a>, <a href="https://usercenter.checkpoint.com/ucapps/urlcat/" target="_blank" rel="noopener noreferrer">Check Point URL Categorization</a>, and <a href="https://global.sitesafety.trendmicro.com/" target="_blank" rel="noopener noreferrer">Trend Micro Site Safety Center</a>. Other useful resources include <a href="https://www.brightcloud.com/tools/url-ip-lookup.php" target="_blank" rel="noopener noreferrer">OpenText BrightCloud URL/IP Lookup</a> and <a href="https://radar.cloudflare.com/scan" target="_blank" rel="noopener noreferrer">Cloudflare Radar</a>, which provides a broader view of a URL's security and technical characteristics. FortiGuard also provides a <a href="https://www.fortiguard.com/faq/wfratingsubmit" target="_blank" rel="noopener noreferrer">Web Filter rating submission process</a> for reporting websites that are unrated or incorrectly categorized.</p>
+<p>I would not necessarily rely on every available service for every engagement. During reconnaissance, I try to identify which security vendors and technologies are already present in the target environment. If the organization uses Fortinet, for example, checking how FortiGuard classifies the assessment domain becomes particularly relevant. The same reasoning applies to Palo Alto Networks, Check Point, Trend Micro, and other vendors. The objective is to understand how the infrastructure is represented in the classification systems that may actually be involved in the assessment, rather than collecting results from as many platforms as possible. A public lookup is still only a reference, though: the customer may have custom URL categories, internal blocklists, additional threat intelligence sources, or policies that produce a different result. For that reason, the specific web-filtering or firewall solution deployed by the client should always be considered when validating the infrastructure.</p>
+<p>I also consider it important to keep a record of these checks. A domain's classification can change over time, and different vendors do not necessarily update their databases at the same pace or use the same categorization criteria. Recording the provider, lookup date, domain, and returned classification gives the assessment team a useful baseline to refer to later. If a domain is incorrectly categorized, the appropriate response is to document the issue and use the provider's official review process where available. This is different from trying to circumvent a security control: the purpose is to identify inaccurate classifications and understand how they may affect the assessment.</p>
+<h2>Domain selection and identity Consistency</h2>
+<p>Domain selection is another part of infrastructure preparation that deserves attention. When I evaluate a domain for an assessment, I consider more than its availability. Its name should make sense in relation to the approved scenario, remain within the boundaries established in the rules of engagement, and avoid creating unnecessary confusion with unrelated organizations or third-party services. I also find it useful to look at the domain's history before making a decision, especially when dealing with domains that have been registered in the past.</p>
+<p>Services such as <a href="https://www.expireddomains.net/" target="_blank" rel="noopener noreferrer">ExpiredDomains.net</a> can help with this research by providing information about previously registered domains and their historical characteristics. Other services, such as <a href="https://majestic.com/" target="_blank" rel="noopener noreferrer">Majestic</a>, offer metrics related to backlinks and historical link relationships. These details can provide additional context about a domain's previous presence on the Internet, although they should not be interpreted as proof of legitimacy or trustworthiness. A domain may have changed ownership, hosted completely different content, or accumulated reputation signals that no longer reflect its current use.</p>
+<p>Another aspect I take into account is the possibility of domain impersonation. During reconnaissance, it is useful to understand how an organization's legitimate domain could be confused with another address through typographical variations, character substitutions, or visually similar characters from different writing systems. These are commonly associated with typosquatting and homoglyph attacks. For example, a domain that looks almost identical to example.com may actually contain a different character or belong to an entirely different registration. This matters because visual similarity does not mean that two domains share the same registration history, DNS infrastructure, ownership, or reputation.</p>
+<p>I see this analysis as a way to understand the organization's exposure to lookalike-domain abuse, rather than simply finding a domain that looks convincing. Any use of similar domains during an assessment must be explicitly covered by the engagement scope, with care taken to avoid affecting unrelated domain owners or third parties. The same applies to the infrastructure's reputation: a domain with an established history is not automatically appropriate, and a newly registered domain is not necessarily malicious. Each case needs to be evaluated in context.</p>
+<p>When there is enough time before an engagement, I prefer to establish the infrastructure baseline in advance and revisit the relevant classification services periodically. This makes it easier to identify changes and understand whether a domain's reputation has evolved since the initial review. When an engagement is prepared on short notice, historical domain information can provide additional context, but it should not replace the categorization checks or the validation of the client's actual security controls. Ultimately, domain selection and reputation analysis are part of the same preparation process: both help establish what infrastructure will be used, how it may be perceived, and which external factors could influence the results of the assessment.</p>
+<p>The practical aspects of domain history, URL categorization, and infrastructure reputation will be explored in greater depth in future parts of this series. For now, I consider these checks an important part of preparing an assessment, not because the infrastructure needs to appear trustworthy to security products, but because I need to understand how those products are likely to interpret it before drawing conclusions from the exercise.</p>
+<h2>Web Infrastructure and Application Validation</h2>
+<p>Once the externally observable infrastructure has been mapped, the next step is to understand which of the discovered web services could be relevant to the assessment scenario.</p>
+<p>At this stage, tools such as Burp Suite, OWASP ZAP, browser developer tools, and standard HTTP inspection utilities can be valuable for understanding how publicly exposed applications behave. Their role in a professional social engineering engagement should be broader than simply checking whether a page renders correctly.</p>
+<p>Some of the hostnames identified during reconnaissance may expose authentication portals, administrative interfaces, customer-facing applications, SSO endpoints, or other login pages that are directly relevant to the organization's business processes.</p>
+<p>For example, suppose passive enumeration produces the following results:</p>
+<pre><code class="language-text">portal.example.com
+login.example.com
+support.example.com
+api.example.com
+dev.example.com
+</code></pre>
+<p>At this stage, these are only observations. Their relevance still needs to be established. HTTPX can help characterize the discovered hosts:</p>
+<pre><code class="language-text">subfinder -d example.com -silent | \
+httpx -silent -sc -title -tech-detect -ip -cname
+</code></pre>
+<p>The resulting information might look conceptually like this:</p>
+<pre><code class="language-text">portal.example.com    302    Corporate Portal
+login.example.com     200    Sign In
+support.example.com   200    Customer Support
+api.example.com       401    API Gateway
+dev.example.com       403    Development Environment
+</code></pre>
+<p>This immediately provides more context than the original hostname list.</p>
+<p>`dev.example.com` may represent development infrastructure and therefore be irrelevant to a human-focused social engineering scenario. `api.example.com` may expose an authenticated API, but that does not necessarily make it useful for evaluating employee behavior. `login.example.com`, on the other hand, may correspond to the organization's normal authentication workflow and therefore deserve further investigation.</p>
+<p>The important question is not simply whether a login page exists. The operator should determine what role that application plays within the organization's identity architecture.</p>
+<p>For example, a login page might redirect to an external identity provider:</p>
+<pre class="diagram-block"><code>login.example.com
+↓
+HTTP 302
+↓
+identity-provider.example.net
+↓
+Authentication service
+</code></pre>
+<p>Alternatively, the organization may operate its own authentication portal:</p>
+<pre class="diagram-block"><code>login.example.com
+↓
+Corporate web application
+↓
+Username / password authentication
+↓
+Internal application
+</code></pre>
+<p>These two scenarios have very different technical characteristics, even though both initially appeared as a simple "login page" during reconnaissance.</p>
+<p>Burp Suite can be useful during this validation because it provides visibility into the HTTP requests and responses generated by the application. The operator can examine redirects, cookies, headers, authentication flows, static resources, and other application behavior to understand how the legitimate service operates.</p>
+<p>For example, a simple request might reveal:</p>
+<pre><code class="language-text">GET /login HTTP/1.1
+Host: login.example.com
+</code></pre>
+<p>followed by a redirect to another authentication service. Examining this sequence can help establish whether the application is acting as the authentication system itself or simply serving as an entry point into another identity platform.</p>
+<p>OWASP ZAP provides similar capabilities from an open-source perspective and can be valuable when the engagement requires a lightweight validation environment.</p>
+<p>This type of analysis can also reveal technical dependencies that are not immediately obvious from DNS enumeration. A page that appears to belong entirely to the organization's infrastructure may actually depend on a third-party CDN, SaaS platform, identity provider, analytics service, or other external component.</p>
+<pre class="diagram-block"><code>login.example.com
+↓
+CNAME
+↓
+login.vendor.example
+↓
+Third-party identity platform
+</code></pre>
+<p>That relationship matters because the external provider may introduce its own security controls, redirects, browser behavior, reputation systems, and logging mechanisms.</p>
+<p>In some authorized social engineering scenarios, the assessment infrastructure may need to reproduce aspects of an existing web experience in a controlled environment. Reverse-proxy-based approaches can be used in certain testing architectures, particularly when the objective is to evaluate how users interact with an authentication workflow. The implementation must remain strictly within the rules of engagement and the approved technical scope, and the specific mechanisms used for these scenarios will be addressed separately in later parts of this series.</p>
+<p>The important point is that the legitimate application should first be understood before any controlled simulation is designed around it.</p>
+<p>Application testing should also include negative testing. What happens when an invalid request is received? What happens when a user reloads the page? What happens when the browser blocks a script? What happens when the session expires? Does the application accidentally expose information through error messages? Are logs generated consistently?</p>
+<p>For example, if the authentication page depends on a JavaScript resource hosted on a third-party domain, blocking that resource may cause the entire interface to fail. If a redirect only works for a specific browser or user-agent, the behavior may differ between users. If an expired session produces an unexpected error instead of redirecting the user back to authentication, that behavior may also affect the assessment.</p>
+<p>These details may seem unrelated to social engineering, but failures in application behavior can compromise the validity of the assessment. If a scenario is supposed to evaluate a human decision but the application crashes in one browser, fails to load a required resource, or behaves differently depending on the user's environment, the resulting metric no longer measures what the team intended to measure.</p>
+<p>The purpose of web infrastructure validation is therefore not simply to determine whether an application works. It is to understand the technical environment surrounding the human scenario well enough to distinguish human behavior from infrastructure failure.</p>
+<p>This distinction becomes particularly important when an assessment involves authentication workflows. A failed interaction could result from user skepticism, a browser warning, an email-security control, a broken redirect, an unavailable resource, or an application incompatibility. Without proper technical validation, these outcomes can easily be interpreted incorrectly.</p>
+<p>The web application should therefore be treated as another component of the assessment environment: something that must be understood, tested, and validated before the human component of the exercise is evaluated.</p>
+
+<h2>Content and pretext validation</h2>
+<p>After gathering information about the organization, its employees, technologies, and internal processes, I can start thinking about how these elements fit into an actual assessment scenario. This is one of the stages where reconnaissance becomes particularly valuable, because the information collected so far should help determine not only what kind of communication would make sense, but also which organizational context could realistically support it. I don't see much value in writing a convincing-looking email without first understanding why someone would receive that message, which department would normally be associated with it, and what action the recipient would reasonably expect to perform. The pretext needs to make sense within the environment being assessed, otherwise the scenario becomes little more than a generic message with a company logo attached to it.</p>
+<p>For example, suppose reconnaissance indicates that the organization uses Microsoft 365 and Microsoft Entra ID as its corporate identity platform. Knowing this is useful, but it does not immediately tell me what kind of scenario to build. A generic notification claiming that an employee's Microsoft account has been suspended might be technically recognizable, but it does not necessarily have any relationship with the organization's day-to-day operations. I would rather look at the organizational context already identified during reconnaissance and consider which internal processes could reasonably involve the platform. An employee-related communication might be associated with Human Resources, an application migration could involve IT or the service desk, while a change to access permissions might be connected to the team responsible for a particular business application. These are different narratives, even if they ultimately involve the same identity provider.</p>
+<pre class="diagram-block"><code>Organizational event
+        ↓
+Internal department
+        ↓
+Expected communication
+        ↓
+Authentication-related action
+        ↓
+Corporate identity platform</code></pre>
+<p>This is also why I prefer to think about the pretext and the technical environment together rather than treating them as separate stages. The department, communication channel, application, and expected user action should form a coherent sequence. If the scenario concerns an employee-related process, for instance, the communication should be consistent with the type of interaction employees normally have with Human Resources. If it concerns an internal application, the relevant application owner or IT team may provide a more appropriate context. The point is not to assume that every department can be used interchangeably, but to understand which organizational relationships make the scenario plausible and whether those relationships are supported by the information gathered during reconnaissance.</p>
+<pre class="diagram-block"><code>Microsoft 365 / Entra ID
+        ↓
+HR context
+        → Employee-related document or policy workflow
+
+Microsoft 365 / Entra ID
+        ↓
+IT context
+        → Account or application support workflow
+
+Microsoft 365 / Entra ID
+        ↓
+Business context
+        → Access to an internal corporate service</code></pre>
+<p>Another aspect that I would not leave until the implementation stage is the organization's authentication architecture. If reconnaissance has identified that Microsoft 365 is protected by MFA, that information needs to influence the assessment hypothesis from the beginning. A password-only scenario does not accurately represent the authentication experience of an environment in which a second factor is required, and obtaining a password should not automatically be interpreted as a successful compromise. I need to be clear about what the exercise is actually intended to evaluate: whether an employee recognizes an unexpected authentication request, whether suspicious communications are reported, whether an unfamiliar authentication prompt raises concerns, or whether an employee follows a request that falls outside the organization's normal procedures.</p>
+<pre class="diagram-block"><code>User
+  ↓
+Corporate login
+  ↓
+Password
+  ↓
+MFA
+  ↓
+Application</code></pre>
+<p>This distinction is important because MFA is part of the security architecture being evaluated, not simply another obstacle that needs to be overcome to make a campaign successful. Depending on the engagement objectives, the assessment may be concerned with user awareness, reporting behavior, authentication hygiene, or the effectiveness of the controls surrounding the identity platform. Those are different questions and should not be reduced to whether someone entered their password. I would therefore define the expected behavior and the measurement criteria before deciding what the technical environment needs to reproduce. It also helps prevent the assessment from collecting information that is not necessary to answer the original question, particularly credentials, MFA codes, or other authentication material.</p>
+<h3>From Pretext to Technical Requirements</h3>
+<p>Once the scenario is sufficiently defined, its technical requirements become much easier to identify. At this point, I can work backward from the intended interaction and determine which components are actually necessary for the assessment. A hypothetical Microsoft 365-related scenario, for example, may require a dedicated assessment domain, appropriate DNS configuration, TLS, a controlled web environment, logging, monitoring, and clearly defined measurement points. However, not every scenario requires all of these components, and I would avoid deploying infrastructure simply because it is available or because it was used in a previous engagement. The implementation should reflect the scenario and the objectives agreed upon with the client.</p>
+<pre class="diagram-block"><code>Pretext
+   ↓
+Internal organizational context
+   ↓
+Approved communication channel
+   ↓
+Authentication-related scenario
+   ↓
+Controlled web environment
+   ↓
+Approved measurement points</code></pre>
+<p>Authentication-related scenarios deserve particular care because the legitimate identity provider may involve several layers of protection, including MFA, conditional access policies, device requirements, and risk-based authentication. Before implementing anything, the assessment team should understand which parts of that workflow are relevant to the agreed objectives and how the simulation will measure the intended behavior without collecting unnecessary authentication material. The rules of engagement should also establish what interactions are permitted, what data may be recorded, and what conditions require the exercise to stop. In other words, the technical implementation should follow the scenario, its measurement requirements, and the boundaries established with the client.</p>
+<p>One mistake I have seen in the way these assessments are approached is treating infrastructure deployment as the starting point and deciding what story to tell afterward. It is tempting to begin preparing a domain, a web environment, and an email campaign before the organizational context has been properly understood. However, this reverses the reasoning process. Without a defined scenario, it becomes difficult to justify why a particular communication channel is being used, what the recipient is expected to do, or what the resulting interaction is supposed to demonstrate. I find it much more useful to move from reconnaissance to a hypothesis, validate that hypothesis against the organization's processes and technology, and only then translate it into technical requirements.</p>
+<pre class="diagram-block"><code>Reconnaissance
+      ↓
+Target understanding
+      ↓
+Pretext hypothesis
+      ↓
+Authentication / application analysis
+      ↓
+Scenario definition
+      ↓
+Technical requirements
+      ↓
+Infrastructure preparation
+      ↓
+Validation
+      ↓
+Assessment</code></pre>
+<p>This preparation also gives the team an opportunity to identify potential limitations before execution. An email security gateway may block a communication before it reaches the intended recipients; a web-filtering solution may classify the assessment domain as suspicious; a browser may display a warning; or the organization's authentication policies may prevent a particular workflow from proceeding. These outcomes should not automatically be interpreted as failures of the assessment. If the objective is to evaluate whether employees report suspicious messages, for example, a communication blocked before delivery has not provided an opportunity to measure that behavior. On the other hand, the filtering itself may be relevant evidence of an effective technical control. Understanding these distinctions beforehand makes the results considerably easier to interpret and prevents the team from confusing infrastructure limitations with human behavior.</p>
+<p>Ultimately, I see content and pretext validation as the point where reconnaissance starts to become an actual assessment hypothesis. The goal is not to construct the most persuasive message possible or maximize the number of interactions, but to establish a scenario that makes sense within the organization's context and can produce meaningful evidence about the controls being evaluated. When the narrative, communication channel, identity platform, technical requirements, and measurement criteria are consistent with one another, the assessment becomes much more useful. It also becomes easier to explain what was tested, what the results actually demonstrate, and which conclusions can reasonably be drawn from them.</p>
+<h2>Practical example: Assessing a Microsoft 365 authentication scenario</h2>
+<p>Consider an organization that relies on Microsoft 365 and Entra ID (formerly Azure AD) for its corporate identity environment, with Microsoft Authenticator configured as the second factor for employees. During reconnaissance, the assessment team also discovers that the company has recently communicated an internal review of its security policies and that the IT Security department regularly sends compliance-related messages. Taken together, these details provide a useful starting point for a scenario: the assessment can examine how employees respond to a plausible security notice, while also evaluating whether the organization’s technical controls identify and contain suspicious authentication activity.</p>
+<p>Rather than relying on a generic warning about an account being suspended, the team could build the pretext around a purported update to Conditional Access or device enrollment requirements. For example, the message might claim that employees need to review their device registration as part of the recently announced policy review. The premise is believable because it draws on language and processes that already exist in Microsoft 365 environments, and because it reflects a communication employees may reasonably expect from their IT department. The important point is not to invent an elaborate story, but to make sure that the scenario follows naturally from what reconnaissance has revealed about the organization.</p>
+<p>The communication itself might resemble a routine notice from IT Security, explaining that the company is reviewing device enrollment and asking recipients to consult a dedicated page for further information. In a real engagement, the sender identity, wording, destination, and timing would all be agreed in advance and kept within the approved scope. A lookalike domain or a simulated sign-in experience may be appropriate only where those elements have been explicitly authorized. The objective should be to evaluate the organization’s exposure and response, not to collect employees’ real passwords or obtain access to their accounts.</p>
+<p>The technical design depends on the question the assessment is intended to answer. If the purpose is simply to measure whether employees recognize and report a suspicious message, a landing page that records visits and report actions may be sufficient. If the engagement also aims to examine protections against adversary-in-the-middle techniques, that requires a separate, clearly documented test plan and a controlled environment using designated test identities. Tools such as Evilginx2 are associated with this class of technique, but their use should never be treated as a default requirement for a phishing exercise. The team must agree on precisely what will be simulated, what data may be observed, and which actions are expressly out of bounds before any infrastructure is deployed.</p>
+<p>Thinking through the authentication sequence is still useful, even when the assessment does not reproduce every stage of a real attack. An employee may receive the message, follow its link, and encounter a page that resembles a familiar sign-in workflow. Depending on the test design, the exercise may then observe whether the recipient proceeds, whether the identity provider presents an MFA challenge, and whether the organization’s controls generate an alert or interrupt the suspicious flow. In a test specifically authorized to evaluate session protection, the team can validate the relevant behavior with test accounts and without reusing a real employee’s session. This distinction matters: completing an MFA prompt does not, by itself, prove that the authentication process is resistant to session theft or proxy-based attacks.</p>
+<p>Before the campaign begins, the team should agree on a limited population, perhaps a small group from non-critical departments, and document the boundaries of the exercise. The assessment domain and any supporting infrastructure should be monitored throughout the test window, with a clear procedure for disabling them if unexpected activity occurs. Any credentials or session material generated during validation should belong to designated test accounts; real employee secrets should not be collected or reused. The team should also define how long event data will be retained, who can access it, how the infrastructure will be taken down, and how employees and stakeholders will be debriefed when the exercise is complete.</p>
+<p>Validation should cover both the user experience and the defensive signals the exercise is expected to produce. The team can check that the message is rendered consistently, that the landing page behaves as intended on the browsers and devices in scope, and that the logging records the events needed for analysis. Where email authentication is part of the agreed design, SPF and DKIM behavior should also be checked. Just as importantly, the team should confirm that monitoring can distinguish the exercise from unrelated activity and that the agreed stop conditions work before the campaign is launched.</p>
+<p>Measurement should extend beyond a single click rate. The results may include how many recipients visited the landing page, how many attempted to continue, how many reported the message, and whether relevant security controls generated alerts or blocked the simulated activity. These measures describe different parts of the organization’s response and should be interpreted together. A low click rate, for example, says little about detection capability if the security team never receives or investigates a report; similarly, a blocked message may demonstrate an effective technical control without revealing how employees would respond if the message reached their inboxes.</p>
+<p>This is why the purpose of scenario design is not to maximize the probability of a successful interaction. It is to establish a controlled hypothesis about human and technical behavior, then build an environment capable of testing that hypothesis without creating unnecessary risk. In this example, reconnaissance informs the pretext, the pretext determines which parts of the authentication experience are relevant, and the assessment design defines what can safely be observed. Each decision follows from the question the engagement is meant to answer.</p>
+<p>The example also shows why a realistic assessment depends on more than the phishing page or the message itself. The value comes from connecting organizational context, user behavior, identity controls, monitoring, and clear measurement criteria. In later parts of this series, I will look more closely at the practical implementation of these scenarios, including infrastructure preparation, application behavior, authentication-flow analysis, and the operational considerations involved in conducting controlled social engineering assessments.</p>
+<h2>From operational security to meaningful evidence</h2>
+<p>All of this work takes place within a broader operational discipline: security and control over the assessment itself. Social engineering exercises often rely on infrastructure that can attract attention beyond the intended recipients. A domain may be examined by independent researchers, a cloud provider may flag unusual activity, or the client’s security team may identify the infrastructure before the campaign reaches its planned conclusion. None of these events is inherently a problem; what matters is whether the assessment team can account for its activity and demonstrate that every component belongs to an authorized engagement. That requires a clear separation between testing resources and personal or unrelated infrastructure, as well as documented ownership and access for domains, accounts, cloud resources, logging systems, communication channels, and assessment data.</p>
+<p>In practice, this means knowing exactly what has been deployed, where it is hosted, who can access it, what information it collects, and how long that information will be retained. The team should also know how each component will be disabled and dismantled when the engagement ends. This becomes even more important when several assessments are running at the same time. Reusing domains, accounts, or shared infrastructure without careful separation can make it difficult to determine which activity belongs to which client, while poorly segmented logs can mix evidence from different engagements. OPSEC, in this context, is not about making the operation invisible. It is about maintaining control, preserving attribution, and ensuring that the work can be explained and accounted for from beginning to end.</p>
+<p>That same discipline should guide the way reconnaissance findings are organized. By this stage, the team should be able to connect what it has learned about the organization to the specific behavior or control it intends to assess. A useful way to think about that relationship is to follow the path from an organizational function, through the business process and trust relationships involved, to the technologies that support them and the people who use them. From there, the team can identify the relevant security controls, formulate an assessment hypothesis, and decide what observable evidence would support or challenge it. The value of this model is that it keeps the engagement grounded in the way the organization actually operates instead of allowing it to become a collection of unrelated technical activities.</p>
+<p>Consider a procurement workflow in which employees regularly communicate with external suppliers. Reconnaissance may reveal which email and collaboration platforms support those conversations, which teams are involved, and how supplier requests are normally verified. That information can then shape a controlled scenario designed to evaluate whether the established verification process is followed when an unusual request arrives. The point is not simply to find an employee who might respond to a message; it is to understand the business process, identify the trust relationship on which it depends, and test whether the safeguards around that relationship work as intended.</p>
+<p>The tools used during reconnaissance and validation each contribute a different kind of evidence to this picture. DNS records and passive enumeration help describe the organization’s external footprint, while Certificate Transparency can reveal additional hostnames and WHOIS or RDAP records can provide context about domain ownership and registration. Services such as Shodan and Censys offer another view of internet-exposed infrastructure. When the assessment moves into application validation, tools such as Burp Suite or OWASP ZAP can help examine the behavior of the relevant web applications. Email-security telemetry, identity logs, and SIEM data can show how messages and authentication events are handled by defensive controls, while OSINT sources provide much of the raw information used to build the organizational model. These tools are useful because of the questions they help answer, not simply because they are available.</p>
+<p>This distinction is easy to lose in technical work. Knowing how to run a command or operate a particular tool does not necessarily mean understanding what its output tells you. The operator still has to consider whether the information is reliable, how it relates to the organization, which hypothesis it supports, and whether it should change the assessment plan. Reconnaissance becomes meaningful when collected data is interpreted as intelligence, that intelligence informs a hypothesis, and the hypothesis is translated into a controlled test that produces evidence. The tools are instruments within that process; they are not a substitute for it.</p>
+<p>Following this process properly takes time, often considerably more than the visible deliverable might suggest. Organizational reconnaissance involves collecting and correlating information from different sources. Identity and infrastructure findings need to be checked rather than accepted at face value. Technology mapping requires enough context to understand how systems support business processes, and scenario development requires translating that understanding into a hypothesis that can be tested without exceeding the agreed scope. The team then has to prepare and validate the necessary infrastructure, confirm that the user experience behaves as expected, decide in advance which telemetry will be useful, and make sure the Rules of Engagement are respected throughout the operation. After execution, the results still need to be analyzed against the original hypothesis. Each stage depends on the quality of the work that came before it, so compressing the schedule indefinitely does not make the process more efficient; it removes the time needed to establish whether the assessment is actually testing what it claims to test.</p>
+<p>This is why expecting a professional social engineering assessment to be conceived and delivered within only a few days can create such serious problems. The issue is not that the operator needs extra time to make a phishing message more convincing. The time is needed to understand the organization, reduce uncertainty, validate assumptions, and build an exercise whose results can support a defensible conclusion. The message, landing page, or campaign report may be the most visible parts of the engagement, but they are only the surface of a much larger body of work. Without that preparation, the assessment increasingly relies on assumptions, the very thing reconnaissance is supposed to challenge.</p>
+<p>A mature operation therefore does not begin by asking how quickly its infrastructure can be deployed. It asks what is still unknown, which uncertainties could undermine the scenario, and what needs to be verified before the test begins. The goal is not to make an exercise unnecessarily elaborate, but to make it sufficiently grounded in the organization’s reality that the evidence collected at the end means something. That is what separates an operationally mature social engineering assessment from a conventional phishing campaign: not the sophistication of the tools or the complexity of the pretext, but the care taken to connect organizational context, technical controls, human behavior, and measurable outcomes.</p>
+<p><a href="./">← back to home</a></p>
+</body>
+</html>
